@@ -1,0 +1,10 @@
+{
+  "name": "Bit Town Monsters",
+  "short_name": "BitMonsters",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "description": "Mundo futurista persistente de criaturas, vínculos y política local."
+}
