@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Bit Town Monsters</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud">
+      <div class="hud-left">
+        <span class="badge">AÑO 1 · T1</span>
+        <span id="zone-name">Sector Inicial</span>
+      </div>
+      <div class="hud-right" id="coords">X:7 Y:7</div>
+    </header>
+
+    <main class="viewport">
+      <canvas id="gameCanvas" width="480" height="480"></canvas>
+      <div id="dialog-box" class="dialog hidden">
+        <p id="dialog-text"></p>
+        <span class="dialog-hint">Pulsa A o Espacio para continuar</span>
+      </div>
+    </main>
+
+    <section class="controls" aria-label="Controles del juego">
+      <div class="dpad">
+        <button class="btn-dir up" data-dir="up" aria-label="Arriba">▲</button>
+        <button class="btn-dir left" data-dir="left" aria-label="Izquierda">◀</button>
+        <div class="dpad-center"></div>
+        <button class="btn-dir right" data-dir="right" aria-label="Derecha">▶</button>
+        <button class="btn-dir down" data-dir="down" aria-label="Abajo">▼</button>
+      </div>
+
+      <div class="actions">
+        <button id="btn-b" class="btn-action secondary">B</button>
+        <button id="btn-a" class="btn-action primary">A</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
