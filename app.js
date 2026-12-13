@@ -13,9 +13,9 @@ const menuCreditsEl = document.getElementById("menu-credits");
 const btnStart = document.getElementById("btn-start");
 
 const TILE = 44;
-const MAP_SIZE = 30;
-const MOVE_SPEED = 0.008;
-const SAVE_KEY = "bit_town_monsters_save_v1";
+const MAP_SIZE = 70; // >5x la superficie anterior (4.900 casillas)
+const MOVE_SPEED = 0.0085;
+const SAVE_KEY = "bit_town_monsters_save_v2";
 
 const WILD_MONSTERS = [
   { id: "voltix", name: "Voltix", type: "Eléctrico/Cyber" },
@@ -25,7 +25,6 @@ const WILD_MONSTERS = [
   { id: "aqualink", name: "Aqualink", type: "Hidro/Datos" }
 ];
 
-// Estado del jugador y progreso (se guarda en localStorage)
 const gameState = {
   trainerName: "Entrenador #001",
   credits: 500,
@@ -42,84 +41,157 @@ const gameState = {
   seen: ["Voltix"]
 };
 
-// Edificios Cyberpunk 2.5D con hologramas y perfiles de neón
+// Edificios Cyberpunk variados distribuidos por distritos
 const BUILDINGS = [
+  // --- CENTRO CÍVICO (NORTE) ---
   {
-    id: "ayto",
-    name: "AYUNTAMIENTO",
-    holo: "crown",
-    x: 11, y: 2, w: 6, h: 3, height: 38,
-    roof1: "#1e3a8a", roof2: "#0f172a",
-    wall1: "#1e293b", wall2: "#090d1a",
-    neon: "#00f0ff", secondary: "#facc15",
-    glowRGB: "0, 240, 255",
-    dialog: "AYUNTAMIENTO CYBER DE BIT TOWN · Año 1, Temporada 1. Alcalde: Vacante. Aquí se deciden leyes, impuestos y el futuro energético de la ciudad."
+    id: "ayto", name: "AYUNTAMIENTO", style: "citadel", holo: "crown",
+    x: 30, y: 7, w: 9, h: 4, height: 48,
+    roof1: "#1e3a8a", roof2: "#0a1128", wall1: "#1e293b", wall2: "#070b16",
+    neon: "#00f0ff", secondary: "#facc15", glowRGB: "0, 240, 255",
+    dialog: "AYUNTAMIENTO CENTRAL · Año 1, Temporada 1. Alcalde: Vacante. Aquí se votan los impuestos, becas de entrenamiento y expansión de hábitats."
   },
   {
-    id: "lab",
-    name: "CENTRO VÍNCULO",
-    holo: "helix",
-    x: 21, y: 3, w: 5, h: 3, height: 32,
-    roof1: "#115e59", roof2: "#042f2e",
-    wall1: "#134e4a", wall2: "#061a1c",
-    neon: "#2dd4bf", secondary: "#38bdf8",
-    glowRGB: "45, 212, 191",
-    dialog: "CENTRO DE VÍNCULO · Restaura los núcleos de tus Bit Town Monsters y analiza vuestra sincronización histórica."
+    id: "senate", name: "ARCHIVO HISTÓRICO", style: "citadel", holo: "diamond",
+    x: 22, y: 12, w: 5, h: 3, height: 34,
+    roof1: "#312e81", roof2: "#0f172a", wall1: "#1e1b4b", wall2: "#09081c",
+    neon: "#818cf8", secondary: "#38bdf8", glowRGB: "129, 140, 248",
+    dialog: "ARCHIVO HISTÓRICO · Registra cada temporada, campeones de gimnasio y mandatos de alcaldes para la posteridad."
+  },
+
+  // --- DISTRITO MÉDICO Y TECH (NORESTE) ---
+  {
+    id: "med", name: "CENTRO MÉDICO", style: "medical", holo: "cross",
+    x: 45, y: 10, w: 7, h: 4, height: 40,
+    roof1: "#1e293b", roof2: "#0f172a", wall1: "#334155", wall2: "#0f172a",
+    neon: "#ef4444", secondary: "#00f0ff", glowRGB: "239, 68, 68",
+    dialog: "CENTRO MÉDICO CYBER · Curación instantánea para tus Bit Town Monsters. ¡Tu equipo ha recuperado toda su energía!",
+    heals: true
   },
   {
-    id: "gym",
-    name: "GIMNASIO NEÓN",
-    holo: "ring",
-    x: 20, y: 9, w: 6, h: 3, height: 36,
-    roof1: "#701a75", roof2: "#2e1065",
-    wall1: "#3b0764", wall2: "#120524",
-    neon: "#f43f5e", secondary: "#e879f9",
-    glowRGB: "244, 63, 94",
-    dialog: "GIMNASIO NEÓN · Líder actual: Sin asignar. Compite bajo los focos de plasma para reclamar la primera medalla de temporada."
+    id: "lab", name: "CENTRO VÍNCULO", style: "lab", holo: "helix",
+    x: 55, y: 11, w: 6, h: 3, height: 36,
+    roof1: "#115e59", roof2: "#042f2e", wall1: "#134e4a", wall2: "#061a1c",
+    neon: "#2dd4bf", secondary: "#38bdf8", glowRGB: "45, 212, 191",
+    dialog: "CENTRO DE VÍNCULO · Analiza la sincronización neuronal entre entrenador y criatura a lo largo de las temporadas."
   },
   {
-    id: "res1",
-    name: "TORRE NORTE",
-    holo: "antenna",
-    x: 3, y: 9, w: 4, h: 3, height: 42,
-    roof1: "#1e293b", roof2: "#0f172a",
-    wall1: "#1e293b", wall2: "#0b1120",
-    neon: "#38bdf8", secondary: "#818cf8",
-    glowRGB: "56, 189, 248",
-    dialog: "Torre Residencial Norte. Bloques de apartamentos con energía solar y terrazas holográficas."
+    id: "tech", name: "TORRE BIT-TECH", style: "citadel", holo: "antenna",
+    x: 46, y: 19, w: 5, h: 3, height: 46,
+    roof1: "#0c4a6e", roof2: "#082f49", wall1: "#1e293b", wall2: "#090d1a",
+    neon: "#38bdf8", secondary: "#a855f7", glowRGB: "56, 189, 248",
+    dialog: "TORRE BIT-TECH · Sede de desarrollo de Bit-Cápsulas y radares de especies raras."
+  },
+
+  // --- DISTRITO COMERCIAL Y GIMNASIO (OESTE) ---
+  {
+    id: "gym", name: "GIMNASIO NEÓN", style: "gym", holo: "ring",
+    x: 11, y: 22, w: 7, h: 4, height: 44,
+    roof1: "#701a75", roof2: "#2e1065", wall1: "#3b0764", wall2: "#120524",
+    neon: "#f43f5e", secondary: "#e879f9", glowRGB: "244, 63, 94",
+    dialog: "GIMNASIO NEÓN · Arena oficial de Bit Town. Líder actual: Sin asignar. Compite aquí por la medalla de Temporada 1."
   },
   {
-    id: "res2",
-    name: "TORRE SUR",
-    holo: "antenna",
-    x: 3, y: 19, w: 4, h: 3, height: 40,
-    roof1: "#451a03", roof2: "#1c1917",
-    wall1: "#292524", wall2: "#0c0a09",
-    neon: "#fb923c", secondary: "#facc15",
-    glowRGB: "251, 146, 60",
-    dialog: "Torre Residencial Sur. Sus residentes dominan las vistas al canal energético."
+    id: "market", name: "MERCADO BIT", style: "commercial", holo: "diamond",
+    x: 21, y: 24, w: 6, h: 3, height: 32,
+    roof1: "#7c2d12", roof2: "#290e06", wall1: "#431407", wall2: "#140804",
+    neon: "#facc15", secondary: "#fb923c", glowRGB: "250, 204, 21",
+    dialog: "MERCADO BIT · Bazar de suministros, módulos de entrenamiento y objetos de temporada."
   },
   {
-    id: "res3",
-    name: "TORRE ESTE",
-    holo: "antenna",
-    x: 21, y: 15, w: 4, h: 3, height: 38,
-    roof1: "#312e81", roof2: "#0f172a",
-    wall1: "#1e1b4b", wall2: "#09081c",
-    neon: "#a855f7", secondary: "#38bdf8",
-    glowRGB: "168, 85, 247",
-    dialog: "Módulo Residencial Este. Punto de observación favorito para avistar Bit Town Monsters en la reserva."
+    id: "shop1", name: "CYBER-MART", style: "commercial", holo: "sign",
+    x: 10, y: 37, w: 5, h: 3, height: 28,
+    roof1: "#0369a1", roof2: "#082f49", wall1: "#0f172a", wall2: "#040814",
+    neon: "#00f0ff", secondary: "#f472b6", glowRGB: "0, 240, 255",
+    dialog: "CYBER-MART 24H · Bit-Cápsulas, Nano-Pociones y snacks energéticos para largas jornadas en la reserva."
   },
   {
-    id: "market",
-    name: "MERCADO BIT",
-    holo: "diamond",
-    x: 11, y: 24, w: 5, h: 3, height: 30,
-    roof1: "#7c2d12", roof2: "#290e06",
-    wall1: "#431407", wall2: "#140804",
-    neon: "#facc15", secondary: "#fb923c",
-    glowRGB: "250, 204, 21",
-    dialog: "MERCADO BIT · Bazar nocturno de cápsulas de captura, chips de vínculo y reliquias de temporada."
+    id: "arcade", name: "ARCADE NEÓN", style: "commercial", holo: "ring",
+    x: 18, y: 37, w: 5, h: 3, height: 30,
+    roof1: "#831843", roof2: "#3b0764", wall1: "#2e1065", wall2: "#0f051d",
+    neon: "#ec4899", secondary: "#facc15", glowRGB: "236, 72, 153",
+    dialog: "ARCADE NEÓN · Simuladores de combate retro y rankings semanales de entrenadores."
+  },
+  {
+    id: "cafe", name: "CAFÉ HOLO", style: "commercial", holo: "sign",
+    x: 25, y: 37, w: 4, h: 3, height: 26,
+    roof1: "#713f12", roof2: "#271705", wall1: "#292524", wall2: "#0c0a09",
+    neon: "#fb923c", secondary: "#38bdf8", glowRGB: "251, 146, 60",
+    dialog: "CAFÉ HOLO · Punto de encuentro donde los entrenadores intercambian rumores sobre avistamientos raros."
+  },
+
+  // --- BIO-ZOOLÓGICO (ESTE) ---
+  {
+    id: "zoo_main", name: "BIO-ZOOLÓGICO", style: "zoo", holo: "helix",
+    x: 46, y: 37, w: 8, h: 4, height: 38,
+    roof1: "#065f46", roof2: "#022c22", wall1: "#064e3b", wall2: "#021c16",
+    neon: "#34d399", secondary: "#22d3ee", glowRGB: "52, 211, 153",
+    dialog: "BIO-ZOOLÓGICO DE BIT TOWN · Cúpula principal de conservación. Aquí viven ejemplares raros rescatados de todos los biomas."
+  },
+  {
+    id: "zoo_aqua", name: "DOMO ACUÁTICO", style: "zoo", holo: "ring",
+    x: 57, y: 38, w: 6, h: 3, height: 32,
+    roof1: "#0e7490", roof2: "#083344", wall1: "#164e63", wall2: "#051923",
+    neon: "#22d3ee", secondary: "#a855f7", glowRGB: "34, 211, 238",
+    dialog: "DOMO ACUÁTICO · Hábitat controlado para especies Hidro/Datos como Aqualink."
+  },
+  {
+    id: "zoo_flora", name: "INVERNADERO BIO", style: "zoo", holo: "diamond",
+    x: 47, y: 45, w: 6, h: 3, height: 30,
+    roof1: "#3f6212", roof2: "#1a2e05", wall1: "#14532d", wall2: "#052e16",
+    neon: "#a3e635", secondary: "#34d399", glowRGB: "163, 230, 53",
+    dialog: "INVERNADERO BIO · Jardín botánico neón donde prosperan los Neoflora y especies simbióticas."
+  },
+
+  // --- BARRIO RESIDENCIAL (SUR-OESTE Y SUR-CENTRO) ---
+  {
+    id: "house1", name: "CASA MÓDULO A1", style: "house", holo: "antenna",
+    x: 10, y: 48, w: 4, h: 3, height: 24,
+    roof1: "#334155", roof2: "#0f172a", wall1: "#1e293b", wall2: "#090d1a",
+    neon: "#38bdf8", secondary: "#facc15", glowRGB: "56, 189, 248",
+    dialog: "Casa Módulo A1. En la puerta hay una pegatina del primer torneo de Bit Town."
+  },
+  {
+    id: "house2", name: "CASA MÓDULO A2", style: "house", holo: "antenna",
+    x: 16, y: 48, w: 4, h: 3, height: 26,
+    roof1: "#4c1d95", roof2: "#1e1b4b", wall1: "#2e1065", wall2: "#0c061c",
+    neon: "#c084fc", secondary: "#38bdf8", glowRGB: "192, 132, 252",
+    dialog: "Casa Módulo A2. Hogar de una familia de criadores de criaturas eléctricas."
+  },
+  {
+    id: "house3", name: "LOFT NEÓN B1", style: "house", holo: "antenna",
+    x: 23, y: 48, w: 5, h: 3, height: 32,
+    roof1: "#1e293b", roof2: "#0f172a", wall1: "#1e293b", wall2: "#090d1a",
+    neon: "#f472b6", secondary: "#00f0ff", glowRGB: "244, 114, 182",
+    dialog: "Loft Neón B1. Apartamentos modernos con vistas a la Avenida Central."
+  },
+  {
+    id: "house4", name: "RESIDENCIA SUR", style: "house", holo: "antenna",
+    x: 10, y: 56, w: 5, h: 3, height: 34,
+    roof1: "#451a03", roof2: "#1c1917", wall1: "#292524", wall2: "#0c0a09",
+    neon: "#fb923c", secondary: "#facc15", glowRGB: "251, 146, 60",
+    dialog: "Residencia Sur. Los vecinos están debatiendo a quién votar en las primeras elecciones a la alcaldía."
+  },
+  {
+    id: "house5", name: "CASA CÁPSULA C3", style: "house", holo: "antenna",
+    x: 18, y: 56, w: 4, h: 3, height: 24,
+    roof1: "#0f766e", roof2: "#042f2e", wall1: "#115e59", wall2: "#041c1b",
+    neon: "#2dd4bf", secondary: "#facc15", glowRGB: "45, 212, 191",
+    dialog: "Casa Cápsula C3. Vivienda compacta con jardín vertical en la azotea."
+  },
+  {
+    id: "house6", name: "TIENDA BARRIO", style: "commercial", holo: "sign",
+    x: 25, y: 56, w: 4, h: 3, height: 25,
+    roof1: "#9a3412", roof2: "#431407", wall1: "#431407", wall2: "#1c0a04",
+    neon: "#facc15", secondary: "#f43f5e", glowRGB: "250, 204, 21",
+    dialog: "COMERCIO LOCAL SUR · Reparación de visores, baterías y accesorios para entrenadores."
+  },
+  {
+    id: "house7", name: "TORRE MIRADOR", style: "house", holo: "antenna",
+    x: 40, y: 54, w: 5, h: 3, height: 38,
+    roof1: "#1e3a8a", roof2: "#0f172a", wall1: "#1e293b", wall2: "#070b16",
+    neon: "#38bdf8", secondary: "#2dd4bf", glowRGB: "56, 189, 248",
+    dialog: "Torre Mirador. Desde sus pisos altos se divisa toda la Reserva Salvaje del sureste."
   }
 ];
 
@@ -130,6 +202,27 @@ const TREE_SPECIES = [
   { name: "Ámbar Solar",  light: "#fde047", mid: "#f59e0b", dark: "#78350f", glow: "245, 158, 11", node: "#fef9c3" }
 ];
 
+// NPCs con los que interactuar por las calles
+const NPC_TEMPLATES = [
+  { name: "Kael", role: "Guía Urbano", x: 32, y: 31, patrol: "horizontal", jacket: "#0284c7", hair: "#0f172a", visor: "#00f0ff", dialog: "KAEL: ¡Bienvenido a Bit Town! Al norte tienes el Ayuntamiento, al oeste los comercios y el Gimnasio, y al este el Bio-Zoológico." },
+  { name: "Dra. Lyra", role: "Médico Cyber", x: 48, y: 15, patrol: "idle", jacket: "#f8fafc", hair: "#991b1b", visor: "#ef4444", dialog: "DRA. LYRA: Si tus monstruos sufren daño en la Reserva Salvaje, acércate al Centro Médico aquí detrás y los restauraremos gratis." },
+  { name: "Vex", role: "Entrenador", x: 14, y: 27, patrol: "horizontal", jacket: "#9333ea", hair: "#1e1b4b", visor: "#f43f5e", dialog: "VEX: Nadie ha reclamado todavía el puesto de Líder del Gimnasio Neón. ¡El que gane la Temporada 1 hará historia en el servidor!" },
+  { name: "Mina", role: "Comerciante", x: 23, y: 28, patrol: "idle", jacket: "#d97706", hair: "#451a03", visor: "#facc15", dialog: "MINA: En el Mercado Bit pronto abriremos subastas entre jugadores. Guarda tus créditos para los chips de vínculo." },
+  { name: "Prof. Orin", role: "Zoólogo", x: 50, y: 42, patrol: "horizontal", jacket: "#059669", hair: "#e2e8f0", visor: "#34d399", dialog: "PROF. ORIN: En el Bio-Zoológico estudiamos cómo evolucionan los Bit Town Monsters cuando crean un vínculo fuerte con su entrenador." },
+  { name: "Nora", role: "Ciudadana", x: 36, y: 14, patrol: "vertical", jacket: "#db2777", hair: "#1e1b4b", visor: "#f472b6", dialog: "NORA: Dicen que el próximo alcalde podrá bajar los impuestos del distrito comercial o invertir en mejorar la Reserva Salvaje." },
+  { name: "Jax", role: "Gamer", x: 20, y: 41, patrol: "idle", jacket: "#4f46e5", hair: "#0f172a", visor: "#38bdf8", dialog: "JAX: Paso las noches en el Arcade Neón analizando estadísticas. ¿Sabías que Voltix es rapidísimo pero frágil contra Acero?" },
+  { name: "Sora", role: "Exploradora", x: 18, y: 16, patrol: "vertical", jacket: "#0d9488", hair: "#312e81", visor: "#2dd4bf", dialog: "SORA: Justo al noroeste empieza la Reserva Bio-Salvaje. Camina por la hierba luminosa para avistar especies nuevas." },
+  { name: "Dante", role: "Vecino", x: 15, y: 52, patrol: "horizontal", jacket: "#475569", hair: "#1c1917", visor: "#fb923c", dialog: "DANTE: El Barrio Residencial es tranquilo, pero por la noche los árboles Cyber-Sakura iluminan toda la calle." },
+  { name: "Emi", role: "Barista", x: 27, y: 41, patrol: "idle", jacket: "#b45309", hair: "#78350f", visor: "#fde047", dialog: "EMI: ¿Un café sintético en el Café Holo? Aquí nos enteramos de todos los pactos políticos antes de las elecciones." },
+  { name: "Ryu", role: "Ojeador", x: 52, y: 53, patrol: "horizontal", jacket: "#1d4ed8", hair: "#0f172a", visor: "#00f0ff", dialog: "RYU: En la Reserva Sureste he visto destellos de Pyrocore y Aqualink. ¡Lleva suficientes Bit-Cápsulas!" },
+  { name: "Tessa", role: "Ingeniera", x: 57, y: 16, patrol: "vertical", jacket: "#0891b2", hair: "#0f172a", visor: "#67e8f9", dialog: "TESSA: El Centro de Vínculo mide la lealtad real. Un monstruo que lleva temporadas contigo desbloquea ventajas únicas." },
+  { name: "Zed", role: "Mensajero", x: 34, y: 44, patrol: "vertical", jacket: "#be123c", hair: "#1e293b", visor: "#fda4af", dialog: "ZED: Reparto paquetes por toda la Avenida Neón. Esta ciudad es enorme comparada con el viejo sector inicial." },
+  { name: "Lia", role: "Botánica", x: 50, y: 49, patrol: "idle", jacket: "#15803d", hair: "#3f6212", visor: "#a3e635", dialog: "LIA: El Invernadero Bio mantiene vivas las esporas que atraen a los Neoflora. ¡Respeta el ecosistema!" },
+  { name: "Marco", role: "Turista", x: 34, y: 20, patrol: "horizontal", jacket: "#6366f1", hair: "#334155", visor: "#c084fc", dialog: "MARCO: He venido desde otra región solo para ver el holograma del Ayuntamiento. ¡Es impresionante!" },
+  { name: "Cora", role: "Veterana", x: 24, y: 60, patrol: "idle", jacket: "#334155", hair: "#94a3b8", visor: "#38bdf8", dialog: "CORA: Consejo de veterana: abre el menú con START para revisar tu Bit-Dex y guardar la partida cuando explores." }
+];
+
+const npcs = [];
 const terrain = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill("."));
 const buildingAt = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(null));
 const lamps = [];
@@ -158,16 +251,16 @@ function createNoiseTexture(baseColor, speckles, size = 64) {
 }
 
 function initPatterns() {
-  patterns.asphalt = createNoiseTexture("#0d1322", [
+  patterns.asphalt = createNoiseTexture("#0b101d", [
     { color: "rgba(56, 189, 248, 0.04)", count: 35, w: 2, h: 2 },
-    { color: "rgba(255, 255, 255, 0.03)", count: 35, w: 2, h: 2 },
-    { color: "rgba(0, 0, 0, 0.25)", count: 50, w: 2, h: 2 }
+    { color: "rgba(255, 255, 255, 0.025)", count: 35, w: 2, h: 2 },
+    { color: "rgba(0, 0, 0, 0.28)", count: 50, w: 2, h: 2 }
   ]);
-  patterns.plaza = createNoiseTexture("#141e33", [
+  patterns.plaza = createNoiseTexture("#131d33", [
     { color: "rgba(125, 211, 252, 0.06)", count: 28, w: 3, h: 3 },
-    { color: "rgba(0, 0, 0, 0.2)", count: 30, w: 2, h: 2 }
+    { color: "rgba(0, 0, 0, 0.22)", count: 30, w: 2, h: 2 }
   ]);
-  patterns.grass = createNoiseTexture("#052e2b", [
+  patterns.grass = createNoiseTexture("#042a26", [
     { color: "#065f46", count: 55, w: 3, h: 3 },
     { color: "#022c22", count: 40, w: 3, h: 2 },
     { color: "#2dd4bf", count: 14, w: 2, h: 2 }
@@ -175,6 +268,7 @@ function initPatterns() {
 }
 
 function initWorld() {
+  // Muros perimetrales
   for (let i = 0; i < MAP_SIZE; i++) {
     terrain[0][i] = "#";
     terrain[MAP_SIZE - 1][i] = "#";
@@ -182,28 +276,51 @@ function initWorld() {
     terrain[i][MAP_SIZE - 1] = "#";
   }
 
-  for (let y = 5; y <= 23; y++) {
-    for (let x = 10; x <= 17; x++) terrain[y][x] = ",";
+  // Avenida Vertical Principal (Avenida Neón)
+  for (let y = 11; y <= 64; y++) {
+    for (let x = 32; x <= 37; x++) terrain[y][x] = ",";
   }
-  for (let y = 13; y <= 14; y++) {
-    for (let x = 1; x <= 28; x++) terrain[y][x] = ",";
+  // Avenida Horizontal Principal
+  for (let y = 32; y <= 35; y++) {
+    for (let x = 6; x <= 64; x++) terrain[y][x] = ",";
   }
-
-  for (let y = 1; y <= 7; y++) {
-    for (let x = 1; x <= 8 - Math.floor(y / 2); x++) terrain[y][x] = "G";
+  // Plaza Central ensanchada en el cruce
+  for (let y = 29; y <= 38; y++) {
+    for (let x = 29; x <= 40; x++) terrain[y][x] = ",";
   }
-
-  for (let y = 19; y <= 28; y++) {
-    for (let x = 19 + Math.max(0, 23 - y); x <= 28; x++) terrain[y][x] = "G";
-  }
-
-  for (let y = 15; y <= 17; y++) {
-    for (let x = 2; x <= 7; x++) terrain[y][x] = "~";
-  }
-  for (let y = 24; y <= 27; y++) {
-    for (let x = 2; x <= 8; x++) terrain[y][x] = "~";
+  // Avenidas secundarias de conexión entre distritos
+  for (let x = 10; x <= 62; x++) {
+    terrain[16][x] = ",";
+    terrain[17][x] = ",";
+    terrain[52][x] = ",";
+    terrain[53][x] = ",";
   }
 
+  // Reserva Bio-Salvaje Noroeste (amplia)
+  for (let y = 2; y <= 18; y++) {
+    for (let x = 2; x <= 17 - Math.floor(y * 0.4); x++) terrain[y][x] = "G";
+  }
+
+  // Reserva Bio-Salvaje Sureste (amplia)
+  for (let y = 51; y <= 67; y++) {
+    for (let x = 51 + Math.max(0, 58 - y); x <= 67; x++) terrain[y][x] = "G";
+  }
+
+  // Canales energéticos de agua (estanque cívico, canal oeste y lago del zoo)
+  for (let y = 20; y <= 24; y++) {
+    for (let x = 3; x <= 8; x++) terrain[y][x] = "~";
+  }
+  for (let y = 41; y <= 45; y++) {
+    for (let x = 3; x <= 8; x++) terrain[y][x] = "~";
+  }
+  for (let y = 42; y <= 46; y++) {
+    for (let x = 56; x <= 63; x++) terrain[y][x] = "~";
+  }
+  for (let y = 61; y <= 65; y++) {
+    for (let x = 12; x <= 26; x++) terrain[y][x] = "~";
+  }
+
+  // Registrar edificios en rejilla de colisión
   for (const b of BUILDINGS) {
     for (let y = b.y; y < b.y + b.h; y++) {
       for (let x = b.x; x < b.x + b.w; x++) {
@@ -212,9 +329,40 @@ function initWorld() {
     }
   }
 
+  // Farolas neón a lo largo de las grandes avenidas
+  const neonPalette = ["0, 240, 255", "236, 72, 153", "250, 204, 21", "45, 212, 191", "168, 85, 247"];
+  for (let y = 14; y <= 62; y += 6) {
+    if (y >= 29 && y <= 38) continue;
+    const c1 = neonPalette[(y / 6) % neonPalette.length | 0];
+    const c2 = neonPalette[((y / 6) + 1) % neonPalette.length | 0];
+    if (!buildingAt[y][31]) { terrain[y][31] = "P"; lamps.push({ x: 31, y, rgb: c1 }); }
+    if (!buildingAt[y][38]) { terrain[y][38] = "P"; lamps.push({ x: 38, y, rgb: c2 }); }
+  }
+  for (let x = 10; x <= 62; x += 7) {
+    if (x >= 28 && x <= 41) continue;
+    const c1 = neonPalette[x % neonPalette.length];
+    if (!buildingAt[31][x] && terrain[31][x] === ".") { terrain[31][x] = "P"; lamps.push({ x, y: 31, rgb: c1 }); }
+    if (!buildingAt[36][x] && terrain[36][x] === ".") { terrain[36][x] = "P"; lamps.push({ x, y: 36, rgb: c1 }); }
+  }
+
+  // Árboles bio-lumínicos multicolor repartidos por parques y calles
+  for (let y = 4; y < MAP_SIZE - 4; y += 3) {
+    for (let x = 4; x < MAP_SIZE - 4; x += 3) {
+      if (terrain[y][x] !== "." || buildingAt[y][x]) continue;
+      // Evitar pegar árboles a las puertas de edificios
+      if (buildingAt[y - 1]?.[x] || buildingAt[y + 1]?.[x] || buildingAt[y]?.[x - 1] || buildingAt[y]?.[x + 1]) continue;
+      if (((x * 17 + y * 31) % 100) < 22) {
+        terrain[y][x] = "T";
+        const spIdx = (x + y) % TREE_SPECIES.length;
+        trees.push({ x, y, species: TREE_SPECIES[spIdx] });
+      }
+    }
+  }
+
+  // Flores bioluminiscentes y charcos reflectantes
   for (let y = 1; y < MAP_SIZE - 1; y++) {
     for (let x = 1; x < MAP_SIZE - 1; x++) {
-      if (terrain[y][x] === "G" && Math.random() < 0.32) {
+      if (terrain[y][x] === "G" && Math.random() < 0.25) {
         flowers.push({
           x: x * TILE + 8 + Math.random() * 28,
           y: y * TILE + 8 + Math.random() * 28,
@@ -222,7 +370,7 @@ function initWorld() {
           phase: Math.random() * Math.PI * 2
         });
       }
-      if ((terrain[y][x] === "." || terrain[y][x] === ",") && !buildingAt[y][x] && Math.random() < 0.05) {
+      if ((terrain[y][x] === "." || terrain[y][x] === ",") && !buildingAt[y][x] && Math.random() < 0.03) {
         puddles.push({
           x: x * TILE + 10 + Math.random() * 20,
           y: y * TILE + 10 + Math.random() * 20,
@@ -234,34 +382,25 @@ function initWorld() {
     }
   }
 
-  const lampCoords = [
-    [10, 6, "0, 240, 255"], [17, 6, "236, 72, 153"],
-    [10, 11, "236, 72, 153"], [17, 11, "0, 240, 255"],
-    [10, 16, "0, 240, 255"], [17, 16, "236, 72, 153"],
-    [10, 22, "250, 204, 21"], [17, 22, "0, 240, 255"],
-    [19, 12, "244, 63, 94"], [26, 12, "45, 212, 191"],
-    [8, 12, "56, 189, 248"], [19, 6, "45, 212, 191"]
-  ];
-  for (const [lx, ly, rgb] of lampCoords) {
-    terrain[ly][lx] = "P";
-    lamps.push({ x: lx, y: ly, rgb });
-  }
-
-  const treeCoords = [
-    [9, 2, 0], [9, 4, 1], [18, 2, 0], [18, 4, 2], [27, 2, 1], [27, 5, 0],
-    [8, 9, 3], [8, 11, 0], [18, 9, 1], [27, 9, 0], [27, 12, 2],
-    [8, 16, 1], [8, 18, 0], [18, 16, 3], [18, 19, 2],
-    [9, 24, 0], [17, 24, 3], [17, 27, 1], [10, 27, 2], [1, 11, 0], [2, 22, 3]
-  ];
-  for (const [tx, ty, spIdx] of treeCoords) {
-    if (!buildingAt[ty][tx] && terrain[ty][tx] === ".") {
-      terrain[ty][tx] = "T";
-      trees.push({ x: tx, y: ty, species: TREE_SPECIES[spIdx] });
-    }
+  // Inicializar NPCs
+  for (const tpl of NPC_TEMPLATES) {
+    npcs.push({
+      ...tpl,
+      fromX: tpl.x,
+      fromY: tpl.y,
+      px: tpl.x * TILE,
+      py: tpl.y * TILE,
+      dir: "down",
+      moving: false,
+      moveProgress: 0,
+      walkCycle: 0,
+      waitTimer: 800 + Math.random() * 2000,
+      patrolStep: 0
+    });
   }
 }
 
-const particles = Array.from({ length: 42 }, () => ({
+const particles = Array.from({ length: 75 }, () => ({
   x: Math.random() * MAP_SIZE * TILE,
   y: Math.random() * MAP_SIZE * TILE,
   vx: (Math.random() - 0.5) * 0.28,
@@ -270,7 +409,7 @@ const particles = Array.from({ length: 42 }, () => ({
   color: ["#00f0ff", "#f472b6", "#34d399", "#facc15"][Math.floor(Math.random() * 4)]
 }));
 
-const rain = Array.from({ length: 48 }, () => ({
+const rain = Array.from({ length: 50 }, () => ({
   x: Math.random() * 1200,
   y: Math.random() * 800,
   len: 10 + Math.random() * 12,
@@ -280,19 +419,19 @@ const rain = Array.from({ length: 48 }, () => ({
 const SOLID_TERRAIN = new Set(["#", "~", "T", "P"]);
 
 const player = {
-  x: 13,
-  y: 12,
-  fromX: 13,
-  fromY: 12,
-  px: 13 * TILE,
-  py: 12 * TILE,
+  x: 34,
+  y: 34,
+  fromX: 34,
+  fromY: 34,
+  px: 34 * TILE,
+  py: 34 * TILE,
   dir: "down",
   moving: false,
   moveProgress: 0,
   walkCycle: 0
 };
 
-const camera = { x: 13 * TILE, y: 12 * TILE };
+const camera = { x: 34 * TILE, y: 34 * TILE };
 let isDialogOpen = false;
 let isMenuOpen = false;
 let menuIndex = 0;
@@ -316,19 +455,14 @@ function loadGame() {
       camera.x = player.px + TILE / 2;
       camera.y = player.py + TILE / 2;
     }
-    if (data.gameState) {
-      Object.assign(gameState, data.gameState);
-    }
+    if (data.gameState) Object.assign(gameState, data.gameState);
   } catch (_) {}
 }
 
 function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      x: player.x,
-      y: player.y,
-      dir: player.dir,
-      gameState
+      x: player.x, y: player.y, dir: player.dir, gameState
     }));
     return true;
   } catch (_) {
@@ -336,7 +470,7 @@ function saveGame() {
   }
 }
 
-// --- SISTEMA DE MENÚ START ---
+// --- MENÚ START ---
 function toggleStartMenu() {
   if (isDialogOpen) return;
   isMenuOpen = !isMenuOpen;
@@ -358,9 +492,7 @@ function closeStartMenu() {
 }
 
 function updateMenuSelection() {
-  menuItems.forEach((item, idx) => {
-    item.classList.toggle("active", idx === menuIndex);
-  });
+  menuItems.forEach((item, idx) => item.classList.toggle("active", idx === menuIndex));
   const activeItem = menuItems[menuIndex];
   activeItem.scrollIntoView({ block: "nearest" });
   renderMenuDetail(activeItem.dataset.action);
@@ -411,7 +543,7 @@ function renderMenuDetail(action) {
         <div class="detail-row"><span>Alcalde</span><span style="color:#facc15">Vacante</span></div>
         <div class="detail-row"><span>Líder Gimnasio</span><span style="color:#f472b6">Sin asignar</span></div>
         <div class="detail-row"><span>Impuesto local</span><span>5%</span></div>
-        <div class="detail-row"><span>Hábitat</span><span style="color:#34d399">Estable</span></div>
+        <div class="detail-row"><span>Distritos</span><span style="color:#34d399">6 Activos</span></div>
       </div>
     `;
   } else if (action === "trainer") {
@@ -453,7 +585,7 @@ function executeMenuAction() {
   }
 }
 
-// --- MOTOR DEL JUEGO ---
+// --- LÓGICA DEL MUNDO Y COLISIONES ---
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
   canvas.width = Math.floor(rect.width);
@@ -472,12 +604,29 @@ function closeDialog() {
   isDialogOpen = false;
 }
 
+function getDistrictName(x, y) {
+  if (terrain[y][x] === "G") return "Reserva Bio-Salvaje";
+  if (y <= 18 && x >= 22 && x <= 42) return "Centro Cívico";
+  if (y <= 25 && x > 42) return "Distrito Médico & Tech";
+  if (y >= 20 && y <= 44 && x < 29) return "Distrito Comercial";
+  if (y >= 34 && y <= 51 && x > 42) return "Bio-Zoológico";
+  if (y > 45 && x <= 48) return "Barrio Residencial";
+  if (x >= 29 && x <= 40 && y >= 29 && y <= 38) return "Plaza Central";
+  return "Avenida Neón";
+}
+
 function updateHUD() {
   coordsEl.textContent = `X:${player.x} Y:${player.y}`;
-  const t = terrain[player.y][player.x];
-  if (t === "G") zoneNameEl.textContent = "Reserva Bio-Salvaje";
-  else if (t === ",") zoneNameEl.textContent = "Avenida Neón";
-  else zoneNameEl.textContent = "Distrito Bit Town";
+  zoneNameEl.textContent = getDistrictName(player.x, player.y);
+}
+
+function isTileBlocked(x, y, ignoreNpc = null) {
+  if (x < 0 || x >= MAP_SIZE || y < 0 || y >= MAP_SIZE) return true;
+  if (SOLID_TERRAIN.has(terrain[y][x]) || buildingAt[y][x]) return true;
+  for (const n of npcs) {
+    if (n !== ignoreNpc && n.x === x && n.y === y) return true;
+  }
+  return false;
 }
 
 function startStep(dir) {
@@ -491,8 +640,7 @@ function startStep(dir) {
   if (dir === "left") nx--;
   if (dir === "right") nx++;
 
-  if (nx < 0 || nx >= MAP_SIZE || ny < 0 || ny >= MAP_SIZE) return;
-  if (SOLID_TERRAIN.has(terrain[ny][nx]) || buildingAt[ny][nx]) return;
+  if (isTileBlocked(nx, ny)) return;
 
   player.fromX = player.x;
   player.fromY = player.y;
@@ -503,14 +651,8 @@ function startStep(dir) {
 }
 
 function interact() {
-  if (isMenuOpen) {
-    executeMenuAction();
-    return;
-  }
-  if (isDialogOpen) {
-    closeDialog();
-    return;
-  }
+  if (isMenuOpen) { executeMenuAction(); return; }
+  if (isDialogOpen) { closeDialog(); return; }
 
   let fx = player.x;
   let fy = player.y;
@@ -519,12 +661,26 @@ function interact() {
   if (player.dir === "left") fx--;
   if (player.dir === "right") fx++;
 
+  // 1. Interactuar con NPC
+  const npc = npcs.find(n => n.x === fx && n.y === fy);
+  if (npc) {
+    const opp = { up: "down", down: "up", left: "right", right: "left" };
+    npc.dir = opp[player.dir];
+    showDialog(npc.dialog);
+    return;
+  }
+
+  // 2. Interactuar con Edificio
   const b = buildingAt[fy]?.[fx];
   if (b) {
+    if (b.heals) {
+      gameState.team.forEach(m => { m.hp = m.maxHp; });
+    }
     showDialog(b.dialog);
     return;
   }
 
+  // 3. Interactuar con entorno
   const tile = terrain[fy]?.[fx];
   if (tile === "T") {
     const tr = trees.find(item => item.x === fx && item.y === fy);
@@ -532,6 +688,55 @@ function interact() {
     showDialog(`Árbol ${sp}: bioingeniería de Bit Town que purifica la atmósfera y genera luz ambiental.`);
   } else if (tile === "P") {
     showDialog("Farola de plasma de Bit Town: alimentada por la red central del Ayuntamiento.");
+  }
+}
+
+function updateNPCs(dt) {
+  if (isDialogOpen || isMenuOpen) return;
+
+  for (const n of npcs) {
+    if (n.patrol === "idle") continue;
+
+    if (n.moving) {
+      n.moveProgress += dt * 0.0042;
+      n.walkCycle += dt * 0.012;
+      if (n.moveProgress >= 1) {
+        n.moving = false;
+        n.moveProgress = 0;
+        n.px = n.x * TILE;
+        n.py = n.y * TILE;
+        n.waitTimer = 1400 + Math.random() * 2200;
+      } else {
+        const t = n.moveProgress;
+        n.px = (n.fromX + (n.x - n.fromX) * t) * TILE;
+        n.py = (n.fromY + (n.y - n.fromY) * t) * TILE;
+      }
+    } else {
+      n.waitTimer -= dt;
+      if (n.waitTimer <= 0) {
+        const dirs = n.patrol === "horizontal" ? ["left", "right"] : ["up", "down"];
+        const dir = dirs[n.patrolStep % 2];
+        let nx = n.x, ny = n.y;
+        if (dir === "up") ny--;
+        if (dir === "down") ny++;
+        if (dir === "left") nx--;
+        if (dir === "right") nx++;
+
+        if (!isTileBlocked(nx, ny, n) && !(nx === player.x && ny === player.y)) {
+          n.dir = dir;
+          n.fromX = n.x;
+          n.fromY = n.y;
+          n.x = nx;
+          n.y = ny;
+          n.moving = true;
+          n.moveProgress = 0;
+          n.patrolStep++;
+        } else {
+          n.patrolStep++;
+          n.waitTimer = 1000;
+        }
+      }
+    }
   }
 }
 
@@ -563,6 +768,8 @@ function update(dt) {
     startStep(heldDir);
   }
 
+  updateNPCs(dt);
+
   const targetCamX = player.px + TILE / 2;
   const targetCamY = player.py + TILE / 2;
   camera.x += (targetCamX - camera.x) * Math.min(1, dt * 0.012);
@@ -586,6 +793,7 @@ function update(dt) {
   }
 }
 
+// --- RENDERIZADO CYBERPUNK ---
 function drawGroundTile(x, y, type, t) {
   const px = x * TILE;
   const py = y * TILE;
@@ -593,51 +801,28 @@ function drawGroundTile(x, y, type, t) {
   if (type === "." || type === "T" || type === "P") {
     ctx.fillStyle = patterns.asphalt;
     ctx.fillRect(px, py, TILE, TILE);
-
-    if (y === 12 && x % 2 === 0 && x > 1 && x < 28) {
-      ctx.fillStyle = "rgba(0, 240, 255, 0.22)";
-      ctx.fillRect(px + 10, py + TILE - 3, 24, 2);
-    }
   } else if (type === ",") {
     ctx.fillStyle = patterns.plaza;
     ctx.fillRect(px, py, TILE, TILE);
-
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.09)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
     ctx.strokeRect(px + 0.5, py + 0.5, TILE - 1, TILE - 1);
 
-    const pulse = 0.28 + Math.sin(t * 0.004 - y * 0.45) * 0.18;
-    if (x === 13 || x === 14) {
+    // Circuitos energéticos en las grandes avenidas
+    const pulse = 0.25 + Math.sin(t * 0.004 - y * 0.4) * 0.16;
+    if (x === 34 || x === 35) {
       ctx.fillStyle = `rgba(0, 240, 255, ${pulse})`;
-      ctx.fillRect(px + (x === 13 ? TILE - 2 : 0), py, 2, TILE);
+      ctx.fillRect(px + (x === 34 ? TILE - 2 : 0), py, 2, TILE);
     }
-    if (y === 13 || y === 14) {
+    if (y === 33 || y === 34) {
       ctx.fillStyle = `rgba(236, 72, 153, ${pulse * 0.85})`;
-      ctx.fillRect(px, py + (y === 13 ? TILE - 2 : 0), TILE, 2);
+      ctx.fillRect(px, py + (y === 33 ? TILE - 2 : 0), TILE, 2);
     }
 
-    if (terrain[y]?.[x - 1] === ".") {
-      ctx.fillStyle = "rgba(0, 240, 255, 0.55)";
-      ctx.fillRect(px, py, 2.5, TILE);
-    }
-    if (terrain[y]?.[x + 1] === ".") {
-      ctx.fillStyle = "rgba(236, 72, 153, 0.55)";
-      ctx.fillRect(px + TILE - 2.5, py, 2.5, TILE);
-    }
-    if (terrain[y - 1]?.[x] === ".") {
-      ctx.fillStyle = "rgba(0, 240, 255, 0.45)";
-      ctx.fillRect(px, py, TILE, 2.5);
-    }
-    if (terrain[y + 1]?.[x] === ".") {
-      ctx.fillStyle = "rgba(236, 72, 153, 0.45)";
-      ctx.fillRect(px, py + TILE - 2.5, TILE, 2.5);
-    }
-
-    if ((x === 10 || x === 17) && (y === 13 || y === 14)) {
-      ctx.fillStyle = "rgba(0, 240, 255, 0.35)";
-      for (let i = 4; i < TILE - 4; i += 10) {
-        ctx.fillRect(px + 6, py + i, TILE - 12, 4);
-      }
-    }
+    // Bordillos neón
+    if (terrain[y]?.[x - 1] === ".") { ctx.fillStyle = "rgba(0, 240, 255, 0.5)"; ctx.fillRect(px, py, 2.5, TILE); }
+    if (terrain[y]?.[x + 1] === ".") { ctx.fillStyle = "rgba(236, 72, 153, 0.5)"; ctx.fillRect(px + TILE - 2.5, py, 2.5, TILE); }
+    if (terrain[y - 1]?.[x] === ".") { ctx.fillStyle = "rgba(0, 240, 255, 0.4)"; ctx.fillRect(px, py, TILE, 2.5); }
+    if (terrain[y + 1]?.[x] === ".") { ctx.fillStyle = "rgba(236, 72, 153, 0.4)"; ctx.fillRect(px, py + TILE - 2.5, TILE, 2.5); }
   } else if (type === "G") {
     ctx.fillStyle = patterns.grass;
     ctx.fillRect(px, py, TILE, TILE);
@@ -708,33 +893,39 @@ function drawHoloSymbol(b, cx, cy, t) {
   ctx.fillStyle = b.neon;
   ctx.lineWidth = 2;
 
-  const beam = ctx.createLinearGradient(cx, cy + 16, cx, hy - 14);
+  const beam = ctx.createLinearGradient(cx, cy + 16, cx, hy - 16);
   beam.addColorStop(0, `rgba(${b.glowRGB}, 0.45)`);
   beam.addColorStop(1, `rgba(${b.glowRGB}, 0)`);
   ctx.fillStyle = beam;
   ctx.beginPath();
   ctx.moveTo(cx - 10, cy + 16);
   ctx.lineTo(cx + 10, cy + 16);
-  ctx.lineTo(cx + 26, hy - 16);
-  ctx.lineTo(cx - 26, hy - 16);
+  ctx.lineTo(cx + 28, hy - 18);
+  ctx.lineTo(cx - 28, hy - 18);
   ctx.closePath();
   ctx.fill();
 
   if (b.holo === "crown") {
     ctx.beginPath();
-    ctx.moveTo(cx - 14, hy + 4);
-    ctx.lineTo(cx - 11, hy - 8);
-    ctx.lineTo(cx - 4, hy - 1);
-    ctx.lineTo(cx, hy - 12);
-    ctx.lineTo(cx + 4, hy - 1);
-    ctx.lineTo(cx + 11, hy - 8);
-    ctx.lineTo(cx + 14, hy + 4);
+    ctx.moveTo(cx - 16, hy + 4);
+    ctx.lineTo(cx - 12, hy - 10);
+    ctx.lineTo(cx - 4, hy - 2);
+    ctx.lineTo(cx, hy - 14);
+    ctx.lineTo(cx + 4, hy - 2);
+    ctx.lineTo(cx + 12, hy - 10);
+    ctx.lineTo(cx + 16, hy + 4);
     ctx.closePath();
     ctx.stroke();
+  } else if (b.holo === "cross") {
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(cx - 4, hy - 14, 8, 24);
+    ctx.fillRect(cx - 12, hy - 6, 24, 8);
+    ctx.strokeStyle = "#ffffff";
+    ctx.strokeRect(cx - 4, hy - 14, 8, 24);
   } else if (b.holo === "ring") {
-    const r = 11 + Math.sin(t * 0.005) * 2;
+    const r = 12 + Math.sin(t * 0.005) * 2;
     ctx.beginPath();
-    ctx.ellipse(cx, hy - 2, r + 4, r * 0.55, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, hy - 2, r + 5, r * 0.55, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = b.secondary;
     ctx.beginPath();
@@ -742,30 +933,36 @@ function drawHoloSymbol(b, cx, cy, t) {
     ctx.stroke();
   } else if (b.holo === "helix") {
     for (let i = -1; i <= 1; i++) {
-      const ox = Math.sin(t * 0.005 + i) * 9;
+      const ox = Math.sin(t * 0.005 + i) * 10;
       ctx.fillStyle = i % 2 === 0 ? b.neon : b.secondary;
       ctx.beginPath();
-      ctx.arc(cx + ox, hy - 2 + i * 6, 3, 0, Math.PI * 2);
-      ctx.arc(cx - ox, hy - 2 + i * 6, 3, 0, Math.PI * 2);
+      ctx.arc(cx + ox, hy - 2 + i * 6, 3.2, 0, Math.PI * 2);
+      ctx.arc(cx - ox, hy - 2 + i * 6, 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (b.holo === "diamond") {
     ctx.beginPath();
-    ctx.moveTo(cx, hy - 12);
-    ctx.lineTo(cx + 11, hy - 2);
-    ctx.lineTo(cx, hy + 8);
-    ctx.lineTo(cx - 11, hy - 2);
+    ctx.moveTo(cx, hy - 13);
+    ctx.lineTo(cx + 12, hy - 2);
+    ctx.lineTo(cx, hy + 9);
+    ctx.lineTo(cx - 12, hy - 2);
     ctx.closePath();
     ctx.stroke();
+  } else if (b.holo === "sign") {
+    ctx.fillStyle = "rgba(5, 8, 20, 0.75)";
+    ctx.fillRect(cx - 22, hy - 10, 44, 14);
+    ctx.strokeRect(cx - 22, hy - 10, 44, 14);
+    ctx.fillStyle = b.secondary;
+    ctx.fillRect(cx - 16, hy - 5, 32, 4);
   } else if (b.holo === "antenna") {
     ctx.strokeStyle = "#94a3b8";
     ctx.beginPath();
     ctx.moveTo(cx, cy + 14);
-    ctx.lineTo(cx, cy - 6);
+    ctx.lineTo(cx, cy - 8);
     ctx.stroke();
     ctx.fillStyle = b.neon;
     ctx.beginPath();
-    ctx.arc(cx, cy - 7, 3 + Math.sin(t * 0.008) * 1, 0, Math.PI * 2);
+    ctx.arc(cx, cy - 9, 3 + Math.sin(t * 0.008) * 1, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -783,6 +980,7 @@ function drawBuilding(b, t) {
   const wallY = roofY + roofH;
   const wallH = (py + ph) - wallY;
 
+  // 1. Sombra proyectada diagonal
   ctx.fillStyle = "rgba(2, 4, 12, 0.65)";
   ctx.beginPath();
   ctx.moveTo(px + pw, py);
@@ -793,6 +991,7 @@ function drawBuilding(b, t) {
   ctx.closePath();
   ctx.fill();
 
+  // 2. Fachada frontal
   const wallGrad = ctx.createLinearGradient(px, wallY, px + pw, wallY + wallH);
   wallGrad.addColorStop(0, b.wall1);
   wallGrad.addColorStop(1, b.wall2);
@@ -801,10 +1000,24 @@ function drawBuilding(b, t) {
   ctx.roundRect(px, wallY, pw, wallH, [0, 0, 5, 5]);
   ctx.fill();
 
+  // Perfiles de neón laterales
   ctx.fillStyle = b.neon;
   ctx.fillRect(px + 2, wallY + 4, 2.5, wallH - 12);
   ctx.fillRect(px + pw - 4.5, wallY + 4, 2.5, wallH - 12);
 
+  // Cartel vertical cyberpunk en comercios y gimnasios
+  if (b.style === "commercial" || b.style === "gym") {
+    ctx.fillStyle = "#050814";
+    ctx.fillRect(px + pw + 2, wallY + 6, 10, wallH - 18);
+    ctx.strokeStyle = b.secondary;
+    ctx.strokeRect(px + pw + 2, wallY + 6, 10, wallH - 18);
+    ctx.fillStyle = b.neon;
+    for (let vy = wallY + 12; vy < py + ph - 18; vy += 9) {
+      ctx.fillRect(px + pw + 5, vy, 4, 5);
+    }
+  }
+
+  // Ventanas según estilo
   const cols = Math.max(2, b.w - 1);
   const gap = pw / (cols + 1);
   for (let row = 0; row < 2; row++) {
@@ -820,7 +1033,7 @@ function drawBuilding(b, t) {
       ctx.fillStyle = "#040712";
       ctx.fillRect(wx - 1.5, wy - 1.5, 21, 16);
       ctx.fillStyle = winColor;
-      ctx.globalAlpha = 0.78;
+      ctx.globalAlpha = b.style === "house" ? 0.65 : 0.82;
       ctx.fillRect(wx, wy, 18, 13);
       ctx.globalAlpha = 0.35;
       ctx.fillStyle = "#ffffff";
@@ -829,6 +1042,15 @@ function drawBuilding(b, t) {
     }
   }
 
+  // Toldo luminoso en comercios
+  if (b.style === "commercial") {
+    ctx.fillStyle = b.secondary;
+    ctx.globalAlpha = 0.85;
+    ctx.fillRect(px + 6, py + ph - 33, pw - 12, 5);
+    ctx.globalAlpha = 1;
+  }
+
+  // Puerta portal luminosa + derrame de luz
   const doorW = 34;
   const doorH = 28;
   const doorX = px + pw / 2 - doorW / 2;
@@ -859,6 +1081,7 @@ function drawBuilding(b, t) {
   ctx.stroke();
   ctx.lineWidth = 1;
 
+  // 3. Tejado diferenciado por estilo
   const roofGrad = ctx.createLinearGradient(px, roofY, px + pw, roofY + roofH);
   roofGrad.addColorStop(0, b.roof1);
   roofGrad.addColorStop(1, b.roof2);
@@ -872,19 +1095,43 @@ function drawBuilding(b, t) {
   ctx.stroke();
   ctx.lineWidth = 1;
 
-  ctx.fillStyle = "rgba(4, 7, 18, 0.45)";
-  ctx.beginPath();
-  ctx.roundRect(px + 6, roofY + 8, pw - 12, roofH - 22, 5);
-  ctx.fill();
-  ctx.strokeStyle = b.secondary;
-  ctx.globalAlpha = 0.45;
-  ctx.stroke();
-  ctx.globalAlpha = 1;
+  if (b.style === "zoo") {
+    // Cúpula de cristal bio-energética en el techo del Zoológico
+    const domeGrad = ctx.createRadialGradient(px + pw / 2 - 14, roofY + 12, 4, px + pw / 2, roofY + roofH / 2, pw * 0.42);
+    domeGrad.addColorStop(0, "rgba(167, 243, 208, 0.7)");
+    domeGrad.addColorStop(0.5, `rgba(${b.glowRGB}, 0.35)`);
+    domeGrad.addColorStop(1, "rgba(6, 78, 59, 0.6)");
+    ctx.fillStyle = domeGrad;
+    ctx.beginPath();
+    ctx.ellipse(px + pw / 2, roofY + roofH / 2 - 4, pw * 0.4, roofH * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#a7f3d0";
+    ctx.stroke();
+  } else if (b.style === "house") {
+    // Unidades de aire acondicionado / paneles en casas
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(px + 10, roofY + 10, 18, 12);
+    ctx.strokeStyle = "#475569";
+    ctx.strokeRect(px + 10, roofY + 10, 18, 12);
+    ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.fillRect(px + pw - 34, roofY + 10, 22, 12);
+  } else {
+    ctx.fillStyle = "rgba(4, 7, 18, 0.45)";
+    ctx.beginPath();
+    ctx.roundRect(px + 6, roofY + 8, pw - 12, roofH - 22, 5);
+    ctx.fill();
+    ctx.strokeStyle = b.secondary;
+    ctx.globalAlpha = 0.45;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
 
-  const pulse = 0.82 + Math.sin(t * 0.005) * 0.18;
+  // Rótulo luminoso
+  const pulse = 0.84 + Math.sin(t * 0.005) * 0.16;
+  const labelW = Math.min(pw - 8, 124);
   ctx.fillStyle = "#050814";
   ctx.beginPath();
-  ctx.roundRect(px + pw / 2 - 56, roofY + roofH - 17, 112, 16, 4);
+  ctx.roundRect(px + pw / 2 - labelW / 2, roofY + roofH - 17, labelW, 16, 4);
   ctx.fill();
   ctx.strokeStyle = b.neon;
   ctx.lineWidth = 1.2;
@@ -892,13 +1139,14 @@ function drawBuilding(b, t) {
   ctx.lineWidth = 1;
 
   ctx.globalAlpha = pulse;
-  ctx.font = "bold 10px system-ui";
+  ctx.font = "bold 9.5px system-ui";
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
   ctx.fillText(b.name, px + pw / 2, roofY + roofH - 6);
   ctx.globalAlpha = 1;
 
-  drawHoloSymbol(b, px + pw / 2, roofY + 14, t);
+  // 4. Holograma superior
+  drawHoloSymbol(b, px + pw / 2, roofY + 12, t);
 }
 
 function drawTree(tr, t) {
@@ -975,11 +1223,11 @@ function drawLamp(l) {
   ctx.lineWidth = 1;
 }
 
-function drawPlayer() {
-  const cx = player.px + TILE / 2;
-  const cy = player.py + TILE / 2;
-  const swing = player.moving ? Math.sin(player.walkCycle * 2) * 4 : 0;
-  const bob = player.moving ? Math.abs(Math.sin(player.walkCycle * 2)) * 2.5 : 0;
+function drawHumanoid(entity, isPlayer) {
+  const cx = entity.px + TILE / 2;
+  const cy = entity.py + TILE / 2;
+  const swing = entity.moving ? Math.sin(entity.walkCycle * 2) * 4 : 0;
+  const bob = entity.moving ? Math.abs(Math.sin(entity.walkCycle * 2)) * 2.5 : 0;
 
   ctx.fillStyle = "rgba(2, 4, 12, 0.65)";
   ctx.beginPath();
@@ -995,13 +1243,13 @@ function drawPlayer() {
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(cx - 6.8, cy + 13 + swing * 0.5, 6, 3.5);
   ctx.fillRect(cx + 0.8, cy + 13 - swing * 0.5, 6, 3.5);
-  ctx.fillStyle = "#00f0ff";
+  ctx.fillStyle = isPlayer ? "#00f0ff" : entity.visor;
   ctx.fillRect(cx - 6.8, cy + 15.5 + swing * 0.5, 6, 1.4);
   ctx.fillRect(cx + 0.8, cy + 15.5 - swing * 0.5, 6, 1.4);
 
-  if (player.dir !== "down") {
+  if (isPlayer && entity.dir !== "down") {
     ctx.fillStyle = "#0f172a";
-    const bx = player.dir === "left" ? cx + 4 : player.dir === "right" ? cx - 10 : cx - 6.5;
+    const bx = entity.dir === "left" ? cx + 4 : entity.dir === "right" ? cx - 10 : cx - 6.5;
     ctx.beginPath();
     ctx.roundRect(bx, cy - 7 - bob, 13, 13, 3);
     ctx.fill();
@@ -1010,8 +1258,9 @@ function drawPlayer() {
     ctx.fillRect(bx + 3, cy - 4 - bob, 7, 3);
   }
 
+  const jacketColor = isPlayer ? "#1e293b" : entity.jacket;
   const jacket = ctx.createLinearGradient(cx - 9, cy - 8 - bob, cx + 9, cy + 8 - bob);
-  jacket.addColorStop(0, "#1e293b");
+  jacket.addColorStop(0, jacketColor);
   jacket.addColorStop(1, "#090d1a");
   ctx.fillStyle = jacket;
   ctx.beginPath();
@@ -1019,14 +1268,14 @@ function drawPlayer() {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#00f0ff";
+  ctx.fillStyle = isPlayer ? "#00f0ff" : entity.visor;
   ctx.fillRect(cx - 8, cy - 6 - bob, 16, 2);
-  if (player.dir === "down") {
-    ctx.fillStyle = "#f472b6";
+  if (entity.dir === "down") {
+    ctx.fillStyle = isPlayer ? "#f472b6" : "#e2e8f0";
     ctx.fillRect(cx - 2, cy - 4 - bob, 4, 10);
   }
 
-  ctx.fillStyle = "#1e293b";
+  ctx.fillStyle = jacketColor;
   ctx.fillRect(cx - 12, cy - 5 - bob - swing * 0.6, 3.8, 9.5);
   ctx.fillRect(cx + 8.2, cy - 5 - bob + swing * 0.6, 3.8, 9.5);
 
@@ -1039,38 +1288,31 @@ function drawPlayer() {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = isPlayer ? "#0f172a" : entity.hair;
   ctx.beginPath();
   ctx.arc(cx, cy - 16 - bob, 9, Math.PI * 0.92, Math.PI * 2.08);
   ctx.fill();
   ctx.fillRect(cx - 8.8, cy - 18 - bob, 17.6, 4.5);
-  ctx.fillStyle = "#38bdf8";
-  ctx.globalAlpha = 0.55;
-  ctx.fillRect(cx - 5, cy - 22 - bob, 8, 2);
-  ctx.globalAlpha = 1;
 
-  ctx.fillStyle = "#00f0ff";
-  if (player.dir === "down") {
-    ctx.fillRect(cx - 6, cy - 13.5 - bob, 12, 3);
-  } else if (player.dir === "left") {
-    ctx.fillRect(cx - 8.2, cy - 13.5 - bob, 6, 3);
-  } else if (player.dir === "right") {
-    ctx.fillRect(cx + 2.2, cy - 13.5 - bob, 6, 3);
-  }
+  ctx.fillStyle = isPlayer ? "#00f0ff" : entity.visor;
+  if (entity.dir === "down") ctx.fillRect(cx - 6, cy - 13.5 - bob, 12, 3);
+  else if (entity.dir === "left") ctx.fillRect(cx - 8.2, cy - 13.5 - bob, 6, 3);
+  else if (entity.dir === "right") ctx.fillRect(cx + 2.2, cy - 13.5 - bob, 6, 3);
   ctx.lineWidth = 1;
 }
 
-function drawBloomAndAtmosphere(t) {
+function drawBloomAndAtmosphere(t, minX, maxX, minY, maxY) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
 
   for (const l of lamps) {
     const cx = l.x * TILE + TILE / 2;
     const cy = l.y * TILE + TILE / 2 - 18;
-    const r = 92 + Math.sin(t * 0.003 + l.x) * 6;
+    if (cx < minX || cx > maxX || cy < minY || cy > maxY) continue;
+    const r = 90 + Math.sin(t * 0.003 + l.x) * 6;
     const rad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
     rad.addColorStop(0, `rgba(${l.rgb}, 0.34)`);
-    rad.addColorStop(0.5, `rgba(${l.rgb}, 0.11)`);
+    rad.addColorStop(0.5, `rgba(${l.rgb}, 0.1)`);
     rad.addColorStop(1, `rgba(${l.rgb}, 0)`);
     ctx.fillStyle = rad;
     ctx.beginPath();
@@ -1081,7 +1323,8 @@ function drawBloomAndAtmosphere(t) {
   for (const b of BUILDINGS) {
     const cx = (b.x + b.w / 2) * TILE;
     const cy = (b.y + b.h / 2) * TILE - 10;
-    const r = Math.max(b.w, b.h) * TILE * 0.75;
+    if (cx < minX - 120 || cx > maxX + 120 || cy < minY - 120 || cy > maxY + 120) continue;
+    const r = Math.max(b.w, b.h) * TILE * 0.72;
     const rad = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
     rad.addColorStop(0, `rgba(${b.glowRGB}, 0.22)`);
     rad.addColorStop(1, `rgba(${b.glowRGB}, 0)`);
@@ -1094,6 +1337,7 @@ function drawBloomAndAtmosphere(t) {
   for (const tr of trees) {
     const cx = tr.x * TILE + TILE / 2;
     const cy = tr.y * TILE + TILE / 2 - 6;
+    if (cx < minX || cx > maxX || cy < minY || cy > maxY) continue;
     const rad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 42);
     rad.addColorStop(0, `rgba(${tr.species.glow}, 0.24)`);
     rad.addColorStop(1, `rgba(${tr.species.glow}, 0)`);
@@ -1104,6 +1348,7 @@ function drawBloomAndAtmosphere(t) {
   }
 
   for (const p of particles) {
+    if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
     ctx.fillStyle = p.color;
     ctx.globalAlpha = 0.65;
     ctx.beginPath();
@@ -1116,7 +1361,7 @@ function drawBloomAndAtmosphere(t) {
 
 function drawScreenOverlay() {
   ctx.save();
-  ctx.strokeStyle = "rgba(125, 211, 252, 0.16)";
+  ctx.strokeStyle = "rgba(125, 211, 252, 0.14)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (const r of rain) {
@@ -1150,6 +1395,11 @@ function render(t) {
   if (worldSize > canvas.width) camX = Math.min(0, Math.max(canvas.width - worldSize, camX));
   if (worldSize > canvas.height) camY = Math.min(0, Math.max(canvas.height - worldSize, camY));
 
+  const minX = -camX - 140;
+  const maxX = -camX + canvas.width + 140;
+  const minY = -camY - 140;
+  const maxY = -camY + canvas.height + 140;
+
   ctx.save();
   ctx.translate(camX, camY);
 
@@ -1158,13 +1408,16 @@ function render(t) {
   const startY = Math.max(0, Math.floor(-camY / TILE));
   const endY = Math.min(MAP_SIZE - 1, Math.ceil((canvas.height - camY) / TILE));
 
+  // 1. Terreno visible
   for (let y = startY; y <= endY; y++) {
     for (let x = startX; x <= endX; x++) {
       drawGroundTile(x, y, terrain[y][x], t);
     }
   }
 
+  // Charcos visibles
   for (const pd of puddles) {
+    if (pd.x < minX || pd.x > maxX || pd.y < minY || pd.y > maxY) continue;
     const g = ctx.createRadialGradient(pd.x, pd.y, 1, pd.x, pd.y, pd.rx);
     g.addColorStop(0, `rgba(${pd.color}, 0.24)`);
     g.addColorStop(1, "rgba(6, 12, 28, 0.45)");
@@ -1174,7 +1427,9 @@ function render(t) {
     ctx.fill();
   }
 
+  // Flores visibles
   for (const f of flowers) {
+    if (f.x < minX || f.x > maxX || f.y < minY || f.y > maxY) continue;
     const glow = 0.65 + Math.sin(t * 0.004 + f.phase) * 0.35;
     ctx.fillStyle = f.color;
     ctx.globalAlpha = glow;
@@ -1184,35 +1439,45 @@ function render(t) {
   }
   ctx.globalAlpha = 1;
 
+  // 2. Entidades visibles ordenadas por profundidad (Y-sorting)
   const renderables = [];
   for (const b of BUILDINGS) {
+    const bx = b.x * TILE, by = b.y * TILE;
+    if (bx + b.w * TILE < minX - 60 || bx > maxX + 60 || by + b.h * TILE < minY - 60 || by > maxY + 60) continue;
     renderables.push({ sortY: (b.y + b.h) * TILE, draw: () => drawBuilding(b, t) });
   }
   for (const tr of trees) {
+    const tx = tr.x * TILE, ty = tr.y * TILE;
+    if (tx < minX || tx > maxX || ty < minY || ty > maxY) continue;
     renderables.push({ sortY: (tr.y + 0.9) * TILE, draw: () => drawTree(tr, t) });
   }
   for (const l of lamps) {
+    const lx = l.x * TILE, ly = l.y * TILE;
+    if (lx < minX || lx > maxX || ly < minY || ly > maxY) continue;
     renderables.push({ sortY: (l.y + 0.85) * TILE, draw: () => drawLamp(l) });
   }
-  renderables.push({ sortY: player.py + TILE * 0.92, draw: () => drawPlayer() });
+  for (const n of npcs) {
+    if (n.px < minX || n.px > maxX || n.py < minY || n.py > maxY) continue;
+    renderables.push({ sortY: n.py + TILE * 0.92, draw: () => drawHumanoid(n, false) });
+  }
+  renderables.push({ sortY: player.py + TILE * 0.92, draw: () => drawHumanoid(player, true) });
 
   renderables.sort((a, b) => a.sortY - b.sortY);
   for (const item of renderables) item.draw();
 
-  drawBloomAndAtmosphere(t);
+  // 3. Iluminación bloom
+  drawBloomAndAtmosphere(t, minX, maxX, minY, maxY);
   ctx.restore();
 
+  // 4. Lluvia y viñeta
   drawScreenOverlay();
 
   requestAnimationFrame(render);
 }
 
-// --- CONTROLES TÁCTILES Y TECLADO ---
+// --- CONTROLES ---
 function setDir(dir, btn) {
-  if (isMenuOpen) {
-    navigateMenu(dir);
-    return;
-  }
+  if (isMenuOpen) { navigateMenu(dir); return; }
   heldDir = dir;
   document.querySelectorAll(".btn-dir.active").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
@@ -1225,40 +1490,26 @@ function clearDir() {
 
 document.querySelectorAll(".btn-dir").forEach(btn => {
   const dir = btn.dataset.dir;
-  btn.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    setDir(dir, btn);
-  });
+  btn.addEventListener("pointerdown", e => { e.preventDefault(); setDir(dir, btn); });
   btn.addEventListener("pointerup", clearDir);
   btn.addEventListener("pointerleave", clearDir);
   btn.addEventListener("pointercancel", clearDir);
 });
 
-btnStart.addEventListener("pointerdown", e => {
-  e.preventDefault();
-  toggleStartMenu();
-});
-
-document.getElementById("btn-a").addEventListener("pointerdown", e => {
-  e.preventDefault();
-  interact();
-});
-
+btnStart.addEventListener("pointerdown", e => { e.preventDefault(); toggleStartMenu(); });
+document.getElementById("btn-a").addEventListener("pointerdown", e => { e.preventDefault(); interact(); });
 document.getElementById("btn-b").addEventListener("pointerdown", e => {
   e.preventDefault();
   if (isMenuOpen) closeStartMenu();
   else if (isDialogOpen) closeDialog();
 });
 
-// Tocar directamente las opciones del menú con el dedo
 menuItems.forEach((item, idx) => {
   item.addEventListener("pointerdown", e => {
     e.preventDefault();
     menuIndex = idx;
     updateMenuSelection();
-    if (item.dataset.action === "save" || item.dataset.action === "close") {
-      executeMenuAction();
-    }
+    if (item.dataset.action === "save" || item.dataset.action === "close") executeMenuAction();
   });
 });
 
@@ -1270,11 +1521,7 @@ const keyToDir = {
 };
 
 window.addEventListener("keydown", e => {
-  if (e.key === "m" || e.key === "M" || e.key === "Tab") {
-    e.preventDefault();
-    toggleStartMenu();
-    return;
-  }
+  if (e.key === "m" || e.key === "M" || e.key === "Tab") { e.preventDefault(); toggleStartMenu(); return; }
   if (keyToDir[e.key]) {
     if (isMenuOpen) navigateMenu(keyToDir[e.key]);
     else heldDir = keyToDir[e.key];
