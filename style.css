@@ -175,8 +175,9 @@ canvas {
 .btn-action:active {
   filter: brightness(1.2);
 }
+
 /* Modo horizontal estilo consola portátil */
-@media (orientation: landscape) and (max-height: 650px) {
+@media (orientation: landscape) {
   .app-shell {
     max-width: 100%;
     width: 100%;
@@ -201,9 +202,8 @@ canvas {
 
   .viewport {
     grid-area: viewport;
-    width: calc(100dvh - 38px);
-    height: calc(100dvh - 38px);
-    max-width: 100%;
+    width: min(calc(100dvh - 40px), 54vw);
+    height: min(calc(100dvh - 40px), 54vw);
     border-bottom: none;
     border-inline: 1px solid #1e293b;
   }
