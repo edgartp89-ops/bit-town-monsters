@@ -8,7 +8,7 @@ const dialogText = document.getElementById("dialog-text");
 
 const TILE = 44;
 const MAP_SIZE = 30;
-const MOVE_SPEED = 0.0078;
+const MOVE_SPEED = 0.008;
 
 const WILD_MONSTERS = [
   { name: "Voltix", type: "Eléctrico/Cyber" },
@@ -18,71 +18,93 @@ const WILD_MONSTERS = [
   { name: "Aqualink", type: "Hidro/Datos" }
 ];
 
-// Edificios 2.5D con altura real, paleta vibrante y detalles
+// Edificios Cyberpunk 2.5D con hologramas y perfiles de neón
 const BUILDINGS = [
   {
     id: "ayto",
     name: "AYUNTAMIENTO",
-    x: 11, y: 2, w: 6, h: 3, height: 34,
-    roofLight: "#3b82f6", roofDark: "#1d4ed8",
-    wallLight: "#e2e8f0", wallDark: "#94a3b8",
-    accent: "#fbbf24", glow: "#60a5fa",
-    dialog: "AYUNTAMIENTO DE BIT TOWN · Año 1, Temporada 1. Alcalde actual: Vacante. Aquí se votarán leyes, impuestos y mejoras de hábitat."
+    holo: "crown",
+    x: 11, y: 2, w: 6, h: 3, height: 38,
+    roof1: "#1e3a8a", roof2: "#0f172a",
+    wall1: "#1e293b", wall2: "#090d1a",
+    neon: "#00f0ff", secondary: "#facc15",
+    glowRGB: "0, 240, 255",
+    dialog: "AYUNTAMIENTO CYBER DE BIT TOWN · Año 1, Temporada 1. Alcalde: Vacante. Aquí se deciden leyes, impuestos y el futuro energético de la ciudad."
   },
   {
     id: "lab",
     name: "CENTRO VÍNCULO",
-    x: 21, y: 3, w: 5, h: 3, height: 28,
-    roofLight: "#2dd4bf", roofDark: "#0f766e",
-    wallLight: "#f0fdfa", wallDark: "#99f6e4",
-    accent: "#38bdf8", glow: "#2dd4bf",
-    dialog: "CENTRO DE VÍNCULO · Restaura la energía de tus Bit Town Monsters y consulta vuestro nivel de afinidad histórica."
+    holo: "helix",
+    x: 21, y: 3, w: 5, h: 3, height: 32,
+    roof1: "#115e59", roof2: "#042f2e",
+    wall1: "#134e4a", wall2: "#061a1c",
+    neon: "#2dd4bf", secondary: "#38bdf8",
+    glowRGB: "45, 212, 191",
+    dialog: "CENTRO DE VÍNCULO · Restaura los núcleos de tus Bit Town Monsters y analiza vuestra sincronización histórica."
   },
   {
     id: "gym",
     name: "GIMNASIO NEÓN",
-    x: 20, y: 9, w: 6, h: 3, height: 32,
-    roofLight: "#e879f9", roofDark: "#86198f",
-    wallLight: "#3b0764", wallDark: "#1e1b4b",
-    accent: "#f43f5e", glow: "#e879f9",
-    dialog: "GIMNASIO NEÓN · Líder actual: Sin asignar. Compite en torneos locales para reclamar la primera medalla de temporada."
+    holo: "ring",
+    x: 20, y: 9, w: 6, h: 3, height: 36,
+    roof1: "#701a75", roof2: "#2e1065",
+    wall1: "#3b0764", wall2: "#120524",
+    neon: "#f43f5e", secondary: "#e879f9",
+    glowRGB: "244, 63, 94",
+    dialog: "GIMNASIO NEÓN · Líder actual: Sin asignar. Compite bajo los focos de plasma para reclamar la primera medalla de temporada."
   },
   {
     id: "res1",
     name: "TORRE NORTE",
-    x: 3, y: 9, w: 4, h: 3, height: 38,
-    roofLight: "#64748b", roofDark: "#334155",
-    wallLight: "#cbd5e1", wallDark: "#64748b",
-    accent: "#38bdf8", glow: "#38bdf8",
-    dialog: "Torre Residencial Norte. Los ciudadanos de este bloque valoran las inversiones en parques y energía limpia."
+    holo: "antenna",
+    x: 3, y: 9, w: 4, h: 3, height: 42,
+    roof1: "#1e293b", roof2: "#0f172a",
+    wall1: "#1e293b", wall2: "#0b1120",
+    neon: "#38bdf8", secondary: "#818cf8",
+    glowRGB: "56, 189, 248",
+    dialog: "Torre Residencial Norte. Bloques de apartamentos con energía solar y terrazas holográficas."
   },
   {
     id: "res2",
     name: "TORRE SUR",
-    x: 3, y: 19, w: 4, h: 3, height: 36,
-    roofLight: "#f59e0b", roofDark: "#b45309",
-    wallLight: "#fef3c7", wallDark: "#d97706",
-    accent: "#fbbf24", glow: "#f59e0b",
-    dialog: "Torre Residencial Sur. Cerca del canal energético; muchos entrenadores novatos viven aquí."
+    holo: "antenna",
+    x: 3, y: 19, w: 4, h: 3, height: 40,
+    roof1: "#451a03", roof2: "#1c1917",
+    wall1: "#292524", wall2: "#0c0a09",
+    neon: "#fb923c", secondary: "#facc15",
+    glowRGB: "251, 146, 60",
+    dialog: "Torre Residencial Sur. Sus residentes dominan las vistas al canal energético."
   },
   {
     id: "res3",
     name: "TORRE ESTE",
-    x: 21, y: 15, w: 4, h: 3, height: 34,
-    roofLight: "#6366f1", roofDark: "#3730a3",
-    wallLight: "#e0e7ff", wallDark: "#818cf8",
-    accent: "#38bdf8", glow: "#818cf8",
-    dialog: "Módulo Residencial Este. Sus ventanas dan directamente a la Reserva Salvaje del sector."
+    holo: "antenna",
+    x: 21, y: 15, w: 4, h: 3, height: 38,
+    roof1: "#312e81", roof2: "#0f172a",
+    wall1: "#1e1b4b", wall2: "#09081c",
+    neon: "#a855f7", secondary: "#38bdf8",
+    glowRGB: "168, 85, 247",
+    dialog: "Módulo Residencial Este. Punto de observación favorito para avistar Bit Town Monsters en la reserva."
   },
   {
-    id: "res4",
+    id: "market",
     name: "MERCADO BIT",
-    x: 11, y: 24, w: 5, h: 3, height: 26,
-    roofLight: "#fb923c", roofDark: "#c2410c",
-    wallLight: "#ffedd5", wallDark: "#fdba74",
-    accent: "#facc15", glow: "#fb923c",
-    dialog: "MERCADO BIT · Próximamente podrás comprar cápsulas de captura, módulos de vínculo y objetos de temporada."
+    holo: "diamond",
+    x: 11, y: 24, w: 5, h: 3, height: 30,
+    roof1: "#7c2d12", roof2: "#290e06",
+    wall1: "#431407", wall2: "#140804",
+    neon: "#facc15", secondary: "#fb923c",
+    glowRGB: "250, 204, 21",
+    dialog: "MERCADO BIT · Bazar nocturno de cápsulas de captura, chips de vínculo y reliquias de temporada."
   }
+];
+
+// 4 especies de árboles bio-lumínicos cyberpunk
+const TREE_SPECIES = [
+  { name: "Cyber-Sakura", light: "#f9a8d4", mid: "#ec4899", dark: "#831843", glow: "236, 72, 153", node: "#fbcfe8" },
+  { name: "Volt-Cian",    light: "#67e8f9", mid: "#06b6d4", dark: "#164e63", glow: "6, 182, 212",  node: "#cffafe" },
+  { name: "Bio-Esmeralda",light: "#86efac", mid: "#10b981", dark: "#064e3b", glow: "16, 185, 129", node: "#d1fae5" },
+  { name: "Ámbar Solar",  light: "#fde047", mid: "#f59e0b", dark: "#78350f", glow: "245, 158, 11", node: "#fef9c3" }
 ];
 
 const terrain = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill("."));
@@ -90,8 +112,7 @@ const buildingAt = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(n
 const lamps = [];
 const trees = [];
 const flowers = [];
-
-// Texturas procedurales pre-renderizadas para rendimiento 60fps
+const puddles = [];
 const patterns = {};
 
 function createNoiseTexture(baseColor, speckles, size = 64) {
@@ -114,18 +135,19 @@ function createNoiseTexture(baseColor, speckles, size = 64) {
 }
 
 function initPatterns() {
-  patterns.asphalt = createNoiseTexture("#273244", [
-    { color: "rgba(255,255,255,0.04)", count: 45, w: 2, h: 2 },
-    { color: "rgba(0,0,0,0.12)", count: 50, w: 2, h: 2 }
+  patterns.asphalt = createNoiseTexture("#0d1322", [
+    { color: "rgba(56, 189, 248, 0.04)", count: 35, w: 2, h: 2 },
+    { color: "rgba(255, 255, 255, 0.03)", count: 35, w: 2, h: 2 },
+    { color: "rgba(0, 0, 0, 0.25)", count: 50, w: 2, h: 2 }
   ]);
-  patterns.plaza = createNoiseTexture("#3b4c66", [
-    { color: "rgba(255,255,255,0.06)", count: 35, w: 3, h: 3 },
-    { color: "rgba(15,23,42,0.12)", count: 30, w: 2, h: 2 }
+  patterns.plaza = createNoiseTexture("#141e33", [
+    { color: "rgba(125, 211, 252, 0.06)", count: 28, w: 3, h: 3 },
+    { color: "rgba(0, 0, 0, 0.2)", count: 30, w: 2, h: 2 }
   ]);
-  patterns.grass = createNoiseTexture("#15803d", [
-    { color: "#16a34a", count: 60, w: 3, h: 3 },
-    { color: "#14532d", count: 40, w: 3, h: 2 },
-    { color: "#4ade80", count: 16, w: 2, h: 2 }
+  patterns.grass = createNoiseTexture("#052e2b", [
+    { color: "#065f46", count: 55, w: 3, h: 3 },
+    { color: "#022c22", count: 40, w: 3, h: 2 },
+    { color: "#2dd4bf", count: 14, w: 2, h: 2 }
   ]);
 }
 
@@ -155,7 +177,7 @@ function initWorld() {
     for (let x = 19 + Math.max(0, 23 - y); x <= 28; x++) terrain[y][x] = "G";
   }
 
-  // Canales de agua
+  // Canales energéticos
   for (let y = 15; y <= 17; y++) {
     for (let x = 2; x <= 7; x++) terrain[y][x] = "~";
   }
@@ -163,19 +185,7 @@ function initWorld() {
     for (let x = 2; x <= 8; x++) terrain[y][x] = "~";
   }
 
-  // Flores luminosas en la hierba
-  for (let y = 1; y < MAP_SIZE - 1; y++) {
-    for (let x = 1; x < MAP_SIZE - 1; x++) {
-      if (terrain[y][x] === "G" && Math.random() < 0.28) {
-        flowers.push({
-          x: x * TILE + 8 + Math.random() * 28,
-          y: y * TILE + 8 + Math.random() * 28,
-          color: ["#f472b6", "#facc15", "#38bdf8", "#fb7185"][Math.floor(Math.random() * 4)]
-        });
-      }
-    }
-  }
-
+  // Registrar edificios
   for (const b of BUILDINGS) {
     for (let y = b.y; y < b.y + b.h; y++) {
       for (let x = b.x; x < b.x + b.w; x++) {
@@ -184,45 +194,74 @@ function initWorld() {
     }
   }
 
-  const lampCoords = [
-    [10, 6], [17, 6], [10, 11], [17, 11],
-    [10, 16], [17, 16], [10, 22], [17, 22],
-    [19, 12], [26, 12], [8, 12]
-  ];
-  for (const [lx, ly] of lampCoords) {
-    terrain[ly][lx] = "P";
-    lamps.push({ x: lx, y: ly });
+  // Flores bioluminiscentes en la reserva
+  for (let y = 1; y < MAP_SIZE - 1; y++) {
+    for (let x = 1; x < MAP_SIZE - 1; x++) {
+      if (terrain[y][x] === "G" && Math.random() < 0.32) {
+        flowers.push({
+          x: x * TILE + 8 + Math.random() * 28,
+          y: y * TILE + 8 + Math.random() * 28,
+          color: ["#f472b6", "#22d3ee", "#a3e635", "#c084fc"][Math.floor(Math.random() * 4)],
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      // Charcos reflectantes en el asfalto
+      if ((terrain[y][x] === "." || terrain[y][x] === ",") && !buildingAt[y][x] && Math.random() < 0.05) {
+        puddles.push({
+          x: x * TILE + 10 + Math.random() * 20,
+          y: y * TILE + 10 + Math.random() * 20,
+          rx: 10 + Math.random() * 14,
+          ry: 5 + Math.random() * 6,
+          color: Math.random() > 0.5 ? "0, 240, 255" : "236, 72, 153"
+        });
+      }
+    }
   }
 
-  const treeCoords = [
-    [9, 2], [9, 4], [18, 2], [18, 4], [27, 2], [27, 5],
-    [8, 9], [8, 11], [18, 9], [27, 9],
-    [8, 16], [8, 18], [18, 16], [18, 19],
-    [9, 24], [17, 24], [17, 27], [10, 27]
+  // Farolas neón (alternando cian y magenta para contraste cyberpunk)
+  const lampCoords = [
+    [10, 6, "0, 240, 255"], [17, 6, "236, 72, 153"],
+    [10, 11, "236, 72, 153"], [17, 11, "0, 240, 255"],
+    [10, 16, "0, 240, 255"], [17, 16, "236, 72, 153"],
+    [10, 22, "250, 204, 21"], [17, 22, "0, 240, 255"],
+    [19, 12, "244, 63, 94"], [26, 12, "45, 212, 191"],
+    [8, 12, "56, 189, 248"], [19, 6, "45, 212, 191"]
   ];
-  for (const [tx, ty] of treeCoords) {
+  for (const [lx, ly, rgb] of lampCoords) {
+    terrain[ly][lx] = "P";
+    lamps.push({ x: lx, y: ly, rgb });
+  }
+
+  // Árboles de colores variados por toda la ciudad
+  const treeCoords = [
+    [9, 2, 0], [9, 4, 1], [18, 2, 0], [18, 4, 2], [27, 2, 1], [27, 5, 0],
+    [8, 9, 3], [8, 11, 0], [18, 9, 1], [27, 9, 0], [27, 12, 2],
+    [8, 16, 1], [8, 18, 0], [18, 16, 3], [18, 19, 2],
+    [9, 24, 0], [17, 24, 3], [17, 27, 1], [10, 27, 2], [1, 11, 0], [2, 22, 3]
+  ];
+  for (const [tx, ty, spIdx] of treeCoords) {
     if (!buildingAt[ty][tx] && terrain[ty][tx] === ".") {
       terrain[ty][tx] = "T";
-      trees.push({ x: tx, y: ty, variant: (tx + ty) % 3 });
+      trees.push({ x: tx, y: ty, species: TREE_SPECIES[spIdx] });
     }
   }
 }
 
-// Partículas de luz y nubes flotantes
-const particles = Array.from({ length: 30 }, () => ({
+// Partículas de neón flotantes + lluvia cibernética ligera
+const particles = Array.from({ length: 42 }, () => ({
   x: Math.random() * MAP_SIZE * TILE,
   y: Math.random() * MAP_SIZE * TILE,
-  vx: (Math.random() - 0.5) * 0.25,
-  vy: -0.15 - Math.random() * 0.2,
-  size: 1.8 + Math.random() * 2,
-  color: Math.random() > 0.5 ? "#fde047" : "#38bdf8"
+  vx: (Math.random() - 0.5) * 0.28,
+  vy: -0.18 - Math.random() * 0.28,
+  size: 1.6 + Math.random() * 2.2,
+  color: ["#00f0ff", "#f472b6", "#34d399", "#facc15"][Math.floor(Math.random() * 4)]
 }));
 
-const clouds = Array.from({ length: 5 }, (_, i) => ({
-  x: i * 320,
-  y: 120 + i * 220,
-  r: 130 + (i % 3) * 45,
-  speed: 0.018 + (i % 2) * 0.01
+const rain = Array.from({ length: 48 }, () => ({
+  x: Math.random() * 1200,
+  y: Math.random() * 800,
+  len: 10 + Math.random() * 12,
+  speed: 0.45 + Math.random() * 0.35
 }));
 
 const SOLID_TERRAIN = new Set(["#", "~", "T", "P"]);
@@ -240,11 +279,7 @@ const player = {
   walkCycle: 0
 };
 
-const camera = {
-  x: 13 * TILE,
-  y: 12 * TILE
-};
-
+const camera = { x: 13 * TILE, y: 12 * TILE };
 let isDialogOpen = false;
 let heldDir = null;
 let lastTime = 0;
@@ -270,8 +305,8 @@ function closeDialog() {
 function updateHUD() {
   coordsEl.textContent = `X:${player.x} Y:${player.y}`;
   const t = terrain[player.y][player.x];
-  if (t === "G") zoneNameEl.textContent = "Reserva Salvaje";
-  else if (t === ",") zoneNameEl.textContent = "Avenida Central";
+  if (t === "G") zoneNameEl.textContent = "Reserva Bio-Salvaje";
+  else if (t === ",") zoneNameEl.textContent = "Avenida Neón";
   else zoneNameEl.textContent = "Distrito Bit Town";
 }
 
@@ -318,9 +353,11 @@ function interact() {
 
   const tile = terrain[fy]?.[fx];
   if (tile === "T") {
-    showDialog("Árbol bio-lumínico: purifica la atmósfera de Bit Town y alimenta el ecosistema de la reserva.");
+    const tr = trees.find(item => item.x === fx && item.y === fy);
+    const sp = tr ? tr.species.name : "bio-lumínico";
+    showDialog(`Árbol ${sp}: bioingeniería de Bit Town que purifica la atmósfera y genera luz ambiental.`);
   } else if (tile === "P") {
-    showDialog("Farola inteligente de Bit Town: proyecta luz cálida y recarga energía solar.");
+    showDialog("Farola de plasma de Bit Town: alimentada por la red central del Ayuntamiento.");
   }
 }
 
@@ -338,7 +375,7 @@ function update(dt) {
 
       if (terrain[player.y][player.x] === "G" && Math.random() < 0.16) {
         const m = WILD_MONSTERS[Math.floor(Math.random() * WILD_MONSTERS.length)];
-        showDialog(`¡Un ${m.name} salvaje (${m.type}) saltó entre la bio-hierba! [Siguiente fase: pantalla de combate]`);
+        showDialog(`¡Un ${m.name} salvaje (${m.type}) emergió entre las esporas de neón! [Siguiente fase: pantalla de combate]`);
       } else if (heldDir) {
         startStep(heldDir);
       }
@@ -364,9 +401,13 @@ function update(dt) {
     if (p.x > MAP_SIZE * TILE) p.x = 0;
   }
 
-  for (const c of clouds) {
-    c.x += c.speed * dt;
-    if (c.x - c.r > MAP_SIZE * TILE) c.x = -c.r;
+  for (const r of rain) {
+    r.y += r.speed * dt;
+    r.x -= r.speed * dt * 0.18;
+    if (r.y > canvas.height + 20) {
+      r.y = -20;
+      r.x = Math.random() * (canvas.width + 120);
+    }
   }
 }
 
@@ -378,124 +419,193 @@ function drawGroundTile(x, y, type, t) {
     ctx.fillStyle = patterns.asphalt;
     ctx.fillRect(px, py, TILE, TILE);
 
-    // Línea discontinua sutil en calles
+    // Líneas guía luminosas sutiles en calles
     if (y === 12 && x % 2 === 0 && x > 1 && x < 28) {
-      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillStyle = "rgba(0, 240, 255, 0.22)";
       ctx.fillRect(px + 10, py + TILE - 3, 24, 2);
     }
   } else if (type === ",") {
     ctx.fillStyle = patterns.plaza;
     ctx.fillRect(px, py, TILE, TILE);
 
-    // Baldosas con bisel 3D (luz arriba-izquierda, sombra abajo-derecha)
-    ctx.fillStyle = "rgba(255, 255, 255, 0.09)";
-    ctx.fillRect(px + 1, py + 1, TILE - 2, 2);
-    ctx.fillRect(px + 1, py + 1, 2, TILE - 2);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
-    ctx.fillRect(px + 1, py + TILE - 2, TILE - 2, 2);
-    ctx.fillRect(px + TILE - 2, py + 1, 2, TILE - 2);
+    // Baldosas cyber biseladas
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.09)";
+    ctx.strokeRect(px + 0.5, py + 0.5, TILE - 1, TILE - 1);
 
-    // Bordillo elevado con sombra al contactar con asfalto
+    // Carril de circuito energético recorriendo el centro de la avenida
+    const pulse = 0.28 + Math.sin(t * 0.004 - y * 0.45) * 0.18;
+    if (x === 13 || x === 14) {
+      ctx.fillStyle = `rgba(0, 240, 255, ${pulse})`;
+      ctx.fillRect(px + (x === 13 ? TILE - 2 : 0), py, 2, TILE);
+    }
+    if (y === 13 || y === 14) {
+      ctx.fillStyle = `rgba(236, 72, 153, ${pulse * 0.85})`;
+      ctx.fillRect(px, py + (y === 13 ? TILE - 2 : 0), TILE, 2);
+    }
+
+    // Bordillo neón en contacto con asfalto
     if (terrain[y]?.[x - 1] === ".") {
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(px, py, 3, TILE);
+      ctx.fillStyle = "rgba(0, 240, 255, 0.55)";
+      ctx.fillRect(px, py, 2.5, TILE);
     }
     if (terrain[y]?.[x + 1] === ".") {
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(px + TILE - 3, py, 3, TILE);
+      ctx.fillStyle = "rgba(236, 72, 153, 0.55)";
+      ctx.fillRect(px + TILE - 2.5, py, 2.5, TILE);
     }
     if (terrain[y - 1]?.[x] === ".") {
-      ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(px, py, TILE, 3);
+      ctx.fillStyle = "rgba(0, 240, 255, 0.45)";
+      ctx.fillRect(px, py, TILE, 2.5);
     }
     if (terrain[y + 1]?.[x] === ".") {
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(px, py + TILE - 4, TILE, 4);
+      ctx.fillStyle = "rgba(236, 72, 153, 0.45)";
+      ctx.fillRect(px, py + TILE - 2.5, TILE, 2.5);
     }
 
-    // Paso de peatones en el cruce central
+    // Paso de peatones holográfico
     if ((x === 10 || x === 17) && (y === 13 || y === 14)) {
-      ctx.fillStyle = "rgba(241, 245, 249, 0.55)";
+      ctx.fillStyle = "rgba(0, 240, 255, 0.35)";
       for (let i = 4; i < TILE - 4; i += 10) {
-        ctx.fillRect(px + 6, py + i, TILE - 12, 5);
+        ctx.fillRect(px + 6, py + i, TILE - 12, 4);
       }
     }
   } else if (type === "G") {
     ctx.fillStyle = patterns.grass;
     ctx.fillRect(px, py, TILE, TILE);
 
-    // Sombra de profundidad en bordes de la hierba
-    if (terrain[y - 1]?.[x] !== "G") {
-      ctx.fillStyle = "rgba(0,0,0,0.25)";
-      ctx.fillRect(px, py, TILE, 5);
-    }
-
-    // Mechones de hierba 3D animados
-    const sway = Math.sin(t * 0.0028 + x * 0.8 + y * 0.6) * 2.2;
-    ctx.fillStyle = "#22c55e";
+    // Hierba bioluminiscente animada
+    const sway = Math.sin(t * 0.003 + x * 0.8 + y * 0.6) * 2.4;
+    ctx.fillStyle = "#10b981";
     ctx.beginPath();
     ctx.moveTo(px + 7, py + 24);
     ctx.lineTo(px + 10 + sway, py + 8);
     ctx.lineTo(px + 14, py + 24);
     ctx.moveTo(px + 25, py + 36);
-    ctx.lineTo(px + 29 - sway, py + 19);
+    ctx.lineTo(px + 29 - sway, py + 18);
     ctx.lineTo(px + 33, py + 36);
     ctx.fill();
 
-    ctx.fillStyle = "#86efac";
+    ctx.fillStyle = "#2dd4bf";
     ctx.beginPath();
     ctx.moveTo(px + 18, py + 30);
-    ctx.lineTo(px + 20 + sway, py + 15);
+    ctx.lineTo(px + 20 + sway, py + 13);
     ctx.lineTo(px + 23, py + 30);
     ctx.fill();
   } else if (type === "~") {
-    // Agua con profundidad real (turquesa en orillas, azul profundo al centro)
-    const isEdge =
-      terrain[y - 1]?.[x] !== "~" ||
-      terrain[y + 1]?.[x] !== "~" ||
-      terrain[y]?.[x - 1] !== "~" ||
-      terrain[y]?.[x + 1] !== "~";
-
+    // Canal energético oscuro con reflejos de neón
     const grad = ctx.createLinearGradient(px, py, px + TILE, py + TILE);
-    grad.addColorStop(0, isEdge ? "#06b6d4" : "#0284c7");
-    grad.addColorStop(1, isEdge ? "#0891b2" : "#0369a1");
+    grad.addColorStop(0, "#082f49");
+    grad.addColorStop(1, "#0c4a6e");
     ctx.fillStyle = grad;
     ctx.fillRect(px, py, TILE, TILE);
 
-    // Cáusticas / reflejos animados
-    const w = Math.sin(t * 0.0035 + x + y) * 5;
-    ctx.fillStyle = "rgba(224, 242, 254, 0.45)";
+    const w = Math.sin(t * 0.004 + x + y) * 5;
+    ctx.fillStyle = "rgba(0, 240, 255, 0.55)";
     ctx.beginPath();
-    ctx.roundRect(px + 8 + w, py + 11, 16, 3, 2);
-    ctx.roundRect(px + 14 - w, py + 28, 14, 3, 2);
+    ctx.roundRect(px + 7 + w, py + 11, 16, 2.5, 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(236, 72, 153, 0.35)";
+    ctx.beginPath();
+    ctx.roundRect(px + 14 - w, py + 28, 14, 2.5, 2);
     ctx.fill();
 
-    // Muro de contención y espuma en el borde superior
+    // Contención iluminada
     if (terrain[y - 1]?.[x] !== "~") {
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(px, py, TILE, 7);
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
-      ctx.fillRect(px, py + 7, TILE, 5);
-      ctx.fillStyle = "rgba(255,255,255,0.5)";
-      ctx.fillRect(px + 4, py + 9 + Math.sin(t * 0.005 + x) * 1.2, TILE - 8, 2);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(px, py, TILE, 6);
+      ctx.fillStyle = "#00f0ff";
+      ctx.fillRect(px, py + 6, TILE, 2);
     }
     if (terrain[y + 1]?.[x] !== "~") {
-      ctx.fillStyle = "#64748b";
+      ctx.fillStyle = "#1e293b";
       ctx.fillRect(px, py + TILE - 4, TILE, 4);
     }
   } else if (type === "#") {
-    // Muro perimetral con relieve 3D
+    // Muro perimetral de seguridad con línea neón
     const grad = ctx.createLinearGradient(px, py, px, py + TILE);
-    grad.addColorStop(0, "#475569");
-    grad.addColorStop(0.5, "#334155");
-    grad.addColorStop(1, "#0f172a");
+    grad.addColorStop(0, "#1e293b");
+    grad.addColorStop(1, "#060914");
     ctx.fillStyle = grad;
     ctx.fillRect(px, py, TILE, TILE);
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(px, py, TILE, 3);
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillRect(px + 6, py + TILE - 6, TILE - 12, 2);
+    ctx.fillStyle = "#00f0ff";
+    ctx.fillRect(px + 4, py + TILE - 5, TILE - 8, 2);
   }
+}
+
+function drawHoloSymbol(b, cx, cy, t) {
+  const bob = Math.sin(t * 0.004) * 4;
+  const pulse = 0.65 + Math.sin(t * 0.006) * 0.25;
+  const hy = cy + bob;
+
+  ctx.save();
+  ctx.globalAlpha = pulse;
+  ctx.strokeStyle = b.neon;
+  ctx.fillStyle = b.neon;
+  ctx.lineWidth = 2;
+
+  // Haz proyector cónico desde la azotea
+  const beam = ctx.createLinearGradient(cx, cy + 16, cx, hy - 14);
+  beam.addColorStop(0, `rgba(${b.glowRGB}, 0.45)`);
+  beam.addColorStop(1, `rgba(${b.glowRGB}, 0)`);
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(cx - 10, cy + 16);
+  ctx.lineTo(cx + 10, cy + 16);
+  ctx.lineTo(cx + 26, hy - 16);
+  ctx.lineTo(cx - 26, hy - 16);
+  ctx.closePath();
+  ctx.fill();
+
+  // Figura holográfica según edificio
+  if (b.holo === "crown") {
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, hy + 4);
+    ctx.lineTo(cx - 11, hy - 8);
+    ctx.lineTo(cx - 4, hy - 1);
+    ctx.lineTo(cx, hy - 12);
+    ctx.lineTo(cx + 4, hy - 1);
+    ctx.lineTo(cx + 11, hy - 8);
+    ctx.lineTo(cx + 14, hy + 4);
+    ctx.closePath();
+    ctx.stroke();
+  } else if (b.holo === "ring") {
+    const r = 11 + Math.sin(t * 0.005) * 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, hy - 2, r + 4, r * 0.55, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = b.secondary;
+    ctx.beginPath();
+    ctx.arc(cx, hy - 2, 5, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (b.holo === "helix") {
+    for (let i = -1; i <= 1; i++) {
+      const ox = Math.sin(t * 0.005 + i) * 9;
+      ctx.fillStyle = i % 2 === 0 ? b.neon : b.secondary;
+      ctx.beginPath();
+      ctx.arc(cx + ox, hy - 2 + i * 6, 3, 0, Math.PI * 2);
+      ctx.arc(cx - ox, hy - 2 + i * 6, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (b.holo === "diamond") {
+    ctx.beginPath();
+    ctx.moveTo(cx, hy - 12);
+    ctx.lineTo(cx + 11, hy - 2);
+    ctx.lineTo(cx, hy + 8);
+    ctx.lineTo(cx - 11, hy - 2);
+    ctx.closePath();
+    ctx.stroke();
+  } else if (b.holo === "antenna") {
+    ctx.strokeStyle = "#94a3b8";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 14);
+    ctx.lineTo(cx, cy - 6);
+    ctx.stroke();
+    ctx.fillStyle = b.neon;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 7, 3 + Math.sin(t * 0.008) * 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
 }
 
 function drawBuilding(b, t) {
@@ -503,14 +613,14 @@ function drawBuilding(b, t) {
   const py = b.y * TILE;
   const pw = b.w * TILE;
   const ph = b.h * TILE;
-  const lift = b.height; // Altura 2.5D hacia arriba
+  const lift = b.height;
   const roofY = py - lift;
-  const roofH = Math.floor(ph * 0.55);
+  const roofH = Math.floor(ph * 0.54);
   const wallY = roofY + roofH;
   const wallH = (py + ph) - wallY;
 
-  // 1. Sombra proyectada diagonal (luz desde arriba-izquierda)
-  ctx.fillStyle = "rgba(5, 10, 22, 0.48)";
+  // 1. Sombra proyectada diagonal profunda
+  ctx.fillStyle = "rgba(2, 4, 12, 0.65)";
   ctx.beginPath();
   ctx.moveTo(px + pw, py);
   ctx.lineTo(px + pw + 26, py + 22);
@@ -520,203 +630,201 @@ function drawBuilding(b, t) {
   ctx.closePath();
   ctx.fill();
 
-  // Oclusión ambiental en la base del edificio
-  const ao = ctx.createLinearGradient(px, py + ph, px, py + ph + 10);
-  ao.addColorStop(0, "rgba(0,0,0,0.45)");
-  ao.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = ao;
-  ctx.fillRect(px - 2, py + ph, pw + 4, 10);
-
-  // 2. Fachada frontal con volumen y sombreado lateral
+  // 2. Fachada frontal cyberpunk (metal oscuro + cristal)
   const wallGrad = ctx.createLinearGradient(px, wallY, px + pw, wallY + wallH);
-  wallGrad.addColorStop(0, b.wallLight);
-  wallGrad.addColorStop(0.75, b.wallDark);
-  wallGrad.addColorStop(1, "#1e293b");
+  wallGrad.addColorStop(0, b.wall1);
+  wallGrad.addColorStop(1, b.wall2);
   ctx.fillStyle = wallGrad;
   ctx.beginPath();
   ctx.roundRect(px, wallY, pw, wallH, [0, 0, 5, 5]);
   ctx.fill();
 
-  // Zócalo oscuro inferior
-  ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
-  ctx.fillRect(px, py + ph - 10, pw, 10);
+  // Tiras verticales de neón en los laterales de la fachada
+  ctx.fillStyle = b.neon;
+  ctx.fillRect(px + 2, wallY + 4, 2.5, wallH - 12);
+  ctx.fillRect(px + pw - 4.5, wallY + 4, 2.5, wallH - 12);
 
-  // Sombra bajo la cornisa del tejado
-  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-  ctx.fillRect(px, wallY, pw, 7);
-
-  // Ventanas con reflejo diagonal de cristal
+  // Ventanas luminosas con ritmo cyberpunk
   const cols = Math.max(2, b.w - 1);
   const gap = pw / (cols + 1);
   for (let row = 0; row < 2; row++) {
     const wy = wallY + 14 + row * 24;
-    if (wy + 16 > py + ph - 12) continue;
+    if (wy + 15 > py + ph - 10) continue;
     for (let i = 1; i <= cols; i++) {
       const wx = px + i * gap - 9;
       if (row === 1 && Math.abs(wx + 9 - (px + pw / 2)) < 26) continue;
 
-      // Marco ventana
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(wx - 1.5, wy - 1.5, 21, 17);
-      // Cristal
-      const winGrad = ctx.createLinearGradient(wx, wy, wx + 18, wy + 14);
-      winGrad.addColorStop(0, "#7dd3fc");
-      winGrad.addColorStop(0.5, "#0284c7");
-      winGrad.addColorStop(1, "#0c4a6e");
-      ctx.fillStyle = winGrad;
-      ctx.fillRect(wx, wy, 18, 14);
-      // Brillo diagonal
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.beginPath();
-      ctx.moveTo(wx + 2, wy + 14);
-      ctx.lineTo(wx + 9, wy);
-      ctx.lineTo(wx + 13, wy);
-      ctx.lineTo(wx + 6, wy + 14);
-      ctx.fill();
+      const isAlt = (i + row + b.x) % 3 === 0;
+      const winColor = isAlt ? b.secondary : b.neon;
+
+      ctx.fillStyle = "#040712";
+      ctx.fillRect(wx - 1.5, wy - 1.5, 21, 16);
+      ctx.fillStyle = winColor;
+      ctx.globalAlpha = 0.78;
+      ctx.fillRect(wx, wy, 18, 13);
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(wx + 2, wy + 2, 14, 3);
+      ctx.globalAlpha = 1;
     }
   }
 
-  // Entrada con escalón y puerta automática brillante
-  const doorW = 32;
+  // Puerta portal luminosa + derrame de luz hacia la acera
+  const doorW = 34;
   const doorH = 28;
   const doorX = px + pw / 2 - doorW / 2;
   const doorY = py + ph - doorH;
 
-  // Escalón de entrada
-  ctx.fillStyle = "#cbd5e1";
-  ctx.fillRect(doorX - 5, py + ph - 3, doorW + 10, 5);
+  const spill = ctx.createLinearGradient(doorX, py + ph, doorX, py + ph + 28);
+  spill.addColorStop(0, `rgba(${b.glowRGB}, 0.5)`);
+  spill.addColorStop(1, `rgba(${b.glowRGB}, 0)`);
+  ctx.fillStyle = spill;
+  ctx.beginPath();
+  ctx.moveTo(doorX, py + ph);
+  ctx.lineTo(doorX + doorW, py + ph);
+  ctx.lineTo(doorX + doorW + 14, py + ph + 28);
+  ctx.lineTo(doorX - 14, py + ph + 28);
+  ctx.closePath();
+  ctx.fill();
 
   const doorGrad = ctx.createLinearGradient(doorX, doorY, doorX, doorY + doorH);
-  doorGrad.addColorStop(0, b.accent);
-  doorGrad.addColorStop(1, "#0f172a");
+  doorGrad.addColorStop(0, "#ffffff");
+  doorGrad.addColorStop(0.25, b.neon);
+  doorGrad.addColorStop(1, "#090d1a");
   ctx.fillStyle = doorGrad;
   ctx.beginPath();
   ctx.roundRect(doorX, doorY, doorW, doorH, [6, 6, 0, 0]);
   ctx.fill();
-  ctx.strokeStyle = "#ffffff";
+  ctx.strokeStyle = b.neon;
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(doorX + 1, doorY + 1, doorW - 2, doorH - 2);
+  ctx.stroke();
   ctx.lineWidth = 1;
 
-  // 3. Tejado biselado 2.5D
+  // 3. Tejado biselado con marco neón brillante
   const roofGrad = ctx.createLinearGradient(px, roofY, px + pw, roofY + roofH);
-  roofGrad.addColorStop(0, b.roofLight);
-  roofGrad.addColorStop(1, b.roofDark);
+  roofGrad.addColorStop(0, b.roof1);
+  roofGrad.addColorStop(1, b.roof2);
   ctx.fillStyle = roofGrad;
   ctx.beginPath();
   ctx.roundRect(px - 4, roofY, pw + 8, roofH, 8);
   ctx.fill();
 
-  // Luz superior-izquierda en la cornisa del tejado
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.strokeStyle = b.neon;
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(px + 2, roofY + 1);
-  ctx.lineTo(px + pw - 2, roofY + 1);
-  ctx.stroke();
-
-  // Panel interior del tejado (azotea con relieve)
-  ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
-  ctx.beginPath();
-  ctx.roundRect(px + 6, roofY + 8, pw - 12, roofH - 20, 5);
-  ctx.fill();
-  ctx.strokeStyle = b.accent;
-  ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.lineWidth = 1;
 
-  // Paneles solares / ventilación en el techo
-  ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
-  ctx.fillRect(px + 14, roofY + 13, 22, 12);
-  ctx.fillRect(px + pw - 36, roofY + 13, 22, 12);
-
-  // Rótulo luminoso en el borde del tejado
-  const pulse = 0.8 + Math.sin(t * 0.004) * 0.2;
-  ctx.fillStyle = "#0f172a";
+  // Interior de la azotea + circuitos
+  ctx.fillStyle = "rgba(4, 7, 18, 0.45)";
   ctx.beginPath();
-  ctx.roundRect(px + pw / 2 - 54, roofY + roofH - 18, 108, 16, 4);
+  ctx.roundRect(px + 6, roofY + 8, pw - 12, roofH - 22, 5);
   ctx.fill();
-  ctx.strokeStyle = b.accent;
+  ctx.strokeStyle = b.secondary;
+  ctx.globalAlpha = 0.45;
   ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Rótulo luminoso cyberpunk
+  const pulse = 0.82 + Math.sin(t * 0.005) * 0.18;
+  ctx.fillStyle = "#050814";
+  ctx.beginPath();
+  ctx.roundRect(px + pw / 2 - 56, roofY + roofH - 17, 112, 16, 4);
+  ctx.fill();
+  ctx.strokeStyle = b.neon;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.lineWidth = 1;
 
   ctx.globalAlpha = pulse;
   ctx.font = "bold 10px system-ui";
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(b.name, px + pw / 2, roofY + roofH - 7);
+  ctx.fillText(b.name, px + pw / 2, roofY + roofH - 6);
   ctx.globalAlpha = 1;
+
+  // 4. Proyección holográfica sobre la azotea
+  drawHoloSymbol(b, px + pw / 2, roofY + 14, t);
 }
 
 function drawTree(tr, t) {
   const cx = tr.x * TILE + TILE / 2;
   const cy = tr.y * TILE + TILE / 2;
-  const sway = Math.sin(t * 0.0022 + tr.x) * 1.5;
+  const sp = tr.species;
+  const sway = Math.sin(t * 0.0024 + tr.x) * 1.6;
 
-  // Sombra diagonal alargada
-  ctx.fillStyle = "rgba(5, 10, 22, 0.42)";
+  // Sombra
+  ctx.fillStyle = "rgba(2, 4, 12, 0.55)";
   ctx.beginPath();
-  ctx.ellipse(cx + 10, cy + 16, 18, 8, 0.2, 0, Math.PI * 2);
+  ctx.ellipse(cx + 8, cy + 16, 17, 7.5, 0.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // Tronco con sombreado cilíndrico
-  const trunkGrad = ctx.createLinearGradient(cx - 5, cy, cx + 5, cy);
-  trunkGrad.addColorStop(0, "#92400e");
-  trunkGrad.addColorStop(0.6, "#78350f");
-  trunkGrad.addColorStop(1, "#451a03");
-  ctx.fillStyle = trunkGrad;
-  ctx.fillRect(cx - 4.5, cy - 2, 9, 18);
+  // Tronco metálico/oscuro con veta luminosa
+  ctx.fillStyle = "#1e1b2e";
+  ctx.fillRect(cx - 4, cy - 2, 8, 17);
+  ctx.fillStyle = sp.mid;
+  ctx.globalAlpha = 0.7;
+  ctx.fillRect(cx - 1, cy, 2, 13);
+  ctx.globalAlpha = 1;
 
-  // Copa volumétrica en 3 esferas sombreadas
-  const palettes = [
-    ["#86efac", "#22c55e", "#14532d"],
-    ["#5eead4", "#14b8a6", "#134e4a"],
-    ["#bef264", "#65a30d", "#365314"]
-  ];
-  const [cLight, cMid, cDark] = palettes[tr.variant];
-
+  // Copa volumétrica multicolor en 3 esferas
   const clusters = [
-    { ox: -9, oy: -4, r: 12 },
-    { ox: 9, oy: -3, r: 12 },
+    { ox: -10, oy: -4, r: 12 },
+    { ox: 10, oy: -3, r: 12 },
     { ox: 0, oy: -13, r: 15 }
   ];
 
   for (const cl of clusters) {
     const gx = cx + cl.ox + sway;
     const gy = cy + cl.oy;
-    const g = ctx.createRadialGradient(gx - cl.r * 0.35, gy - cl.r * 0.35, 2, gx, gy, cl.r);
-    g.addColorStop(0, cLight);
-    g.addColorStop(0.55, cMid);
-    g.addColorStop(1, cDark);
+    const g = ctx.createRadialGradient(gx - cl.r * 0.3, gy - cl.r * 0.3, 2, gx, gy, cl.r);
+    g.addColorStop(0, sp.light);
+    g.addColorStop(0.55, sp.mid);
+    g.addColorStop(1, sp.dark);
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(gx, gy, cl.r, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // Nodos bioluminiscentes parpadeantes
+  const blink = 0.55 + Math.sin(t * 0.005 + tr.x + tr.y) * 0.45;
+  ctx.fillStyle = sp.node;
+  ctx.globalAlpha = blink;
+  ctx.beginPath();
+  ctx.arc(cx - 7 + sway, cy - 12, 2.2, 0, Math.PI * 2);
+  ctx.arc(cx + 8 + sway, cy - 5, 2, 0, Math.PI * 2);
+  ctx.arc(cx + 1 + sway, cy - 18, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
 }
 
-function drawLamp(lx, ly) {
-  const cx = lx * TILE + TILE / 2;
-  const cy = ly * TILE + TILE / 2;
+function drawLamp(l) {
+  const cx = l.x * TILE + TILE / 2;
+  const cy = l.y * TILE + TILE / 2;
 
   // Sombra
-  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.fillStyle = "rgba(0,0,0,0.5)";
   ctx.beginPath();
-  ctx.ellipse(cx + 8, cy + 14, 10, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + 7, cy + 14, 9, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Poste metálico
-  ctx.fillStyle = "#334155";
-  ctx.fillRect(cx - 2.5, cy - 22, 5, 36);
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillRect(cx - 2.5, cy - 22, 2, 36);
+  // Poste angular cyber
   ctx.fillStyle = "#1e293b";
+  ctx.fillRect(cx - 2.5, cy - 24, 5, 38);
+  ctx.fillStyle = `rgb(${l.rgb})`;
+  ctx.fillRect(cx - 1, cy - 18, 2, 20);
+  ctx.fillStyle = "#0f172a";
   ctx.fillRect(cx - 5, cy + 10, 10, 5);
 
-  // Cabezal y foco cálido/cyan
-  ctx.fillStyle = "#e0f2fe";
+  // Cabezal neón brillante
+  ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(cx, cy - 23, 5, 0, Math.PI * 2);
+  ctx.arc(cx, cy - 25, 4.8, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = `rgb(${l.rgb})`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.lineWidth = 1;
 }
 
 function drawPlayer() {
@@ -725,123 +833,173 @@ function drawPlayer() {
   const swing = player.moving ? Math.sin(player.walkCycle * 2) * 4 : 0;
   const bob = player.moving ? Math.abs(Math.sin(player.walkCycle * 2)) * 2.5 : 0;
 
-  // Sombra proyectada en el suelo
-  ctx.fillStyle = "rgba(5, 10, 22, 0.5)";
+  // Sombra + sutil reflejo cian bajo los pies
+  ctx.fillStyle = "rgba(2, 4, 12, 0.65)";
   ctx.beginPath();
-  ctx.ellipse(cx + 3, cy + 16, 12, 5.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + 2, cy + 16, 12, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Piernas y deportivas con contorno limpio
-  ctx.strokeStyle = "#0f172a";
+  // Piernas techwear y zapatillas con suela neón
+  ctx.strokeStyle = "#04060e";
   ctx.lineWidth = 1.4;
-  ctx.fillStyle = "#1e293b";
+  ctx.fillStyle = "#0f172a";
   ctx.fillRect(cx - 6, cy + 5 + swing * 0.5, 4.8, 10);
   ctx.fillRect(cx + 1.2, cy + 5 - swing * 0.5, 4.8, 10);
 
-  ctx.fillStyle = "#f8fafc";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(cx - 6.8, cy + 13 + swing * 0.5, 6, 3.5);
   ctx.fillRect(cx + 0.8, cy + 13 - swing * 0.5, 6, 3.5);
+  ctx.fillStyle = "#00f0ff";
+  ctx.fillRect(cx - 6.8, cy + 15.5 + swing * 0.5, 6, 1.4);
+  ctx.fillRect(cx + 0.8, cy + 15.5 - swing * 0.5, 6, 1.4);
 
-  // Mochila futurista
+  // Mochila con núcleo energético
   if (player.dir !== "down") {
-    ctx.fillStyle = "#1e293b";
+    ctx.fillStyle = "#0f172a";
     const bx = player.dir === "left" ? cx + 4 : player.dir === "right" ? cx - 10 : cx - 6.5;
     ctx.beginPath();
     ctx.roundRect(bx, cy - 7 - bob, 13, 13, 3);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillRect(bx + 3, cy - 4 - bob, 7, 2.5);
+    ctx.fillStyle = "#f472b6";
+    ctx.fillRect(bx + 3, cy - 4 - bob, 7, 3);
   }
 
-  // Chaqueta con volumen y luz direccional
+  // Chaqueta cyber-futurista oscura con cuello y ribetes neón
   const jacket = ctx.createLinearGradient(cx - 9, cy - 8 - bob, cx + 9, cy + 8 - bob);
-  jacket.addColorStop(0, "#38bdf8");
-  jacket.addColorStop(0.5, "#0284c7");
-  jacket.addColorStop(1, "#1e3a8a");
+  jacket.addColorStop(0, "#1e293b");
+  jacket.addColorStop(1, "#090d1a");
   ctx.fillStyle = jacket;
   ctx.beginPath();
   ctx.roundRect(cx - 9, cy - 7 - bob, 18, 14, 4.5);
   ctx.fill();
   ctx.stroke();
 
+  // Ribetes neón en la chaqueta
+  ctx.fillStyle = "#00f0ff";
+  ctx.fillRect(cx - 8, cy - 6 - bob, 16, 2);
   if (player.dir === "down") {
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(cx - 2.5, cy - 6 - bob, 5, 12);
+    ctx.fillStyle = "#f472b6";
+    ctx.fillRect(cx - 2, cy - 4 - bob, 4, 10);
   }
 
-  // Brazos animados
-  ctx.fillStyle = "#0284c7";
+  // Brazos
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(cx - 12, cy - 5 - bob - swing * 0.6, 3.8, 9.5);
   ctx.fillRect(cx + 8.2, cy - 5 - bob + swing * 0.6, 3.8, 9.5);
 
-  // Cabeza con sombreado facial suave
+  // Cabeza
   const skin = ctx.createRadialGradient(cx - 3, cy - 16 - bob, 1, cx, cy - 14 - bob, 9);
   skin.addColorStop(0, "#fde2cc");
-  skin.addColorStop(1, "#e2a882");
+  skin.addColorStop(1, "#d99b76");
   ctx.fillStyle = skin;
   ctx.beginPath();
   ctx.arc(cx, cy - 14 - bob, 8.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Pelo con brillo superior
-  ctx.fillStyle = "#1e1b4b";
+  // Pelo oscuro con reflejo neón
+  ctx.fillStyle = "#0f172a";
   ctx.beginPath();
   ctx.arc(cx, cy - 16 - bob, 9, Math.PI * 0.92, Math.PI * 2.08);
   ctx.fill();
   ctx.fillRect(cx - 8.8, cy - 18 - bob, 17.6, 4.5);
-  ctx.fillStyle = "rgba(255,255,255,0.22)";
+  ctx.fillStyle = "#38bdf8";
+  ctx.globalAlpha = 0.55;
   ctx.fillRect(cx - 5, cy - 22 - bob, 8, 2);
+  ctx.globalAlpha = 1;
 
-  // Ojos expresivos
-  ctx.fillStyle = "#0f172a";
+  // Visor cyberpunk brillante
+  ctx.fillStyle = "#00f0ff";
   if (player.dir === "down") {
-    ctx.fillRect(cx - 4.2, cy - 13.5 - bob, 2.4, 3.2);
-    ctx.fillRect(cx + 1.8, cy - 13.5 - bob, 2.4, 3.2);
+    ctx.fillRect(cx - 6, cy - 13.5 - bob, 12, 3);
   } else if (player.dir === "left") {
-    ctx.fillRect(cx - 6.2, cy - 13.5 - bob, 2.4, 3.2);
+    ctx.fillRect(cx - 8.2, cy - 13.5 - bob, 6, 3);
   } else if (player.dir === "right") {
-    ctx.fillRect(cx + 3.8, cy - 13.5 - bob, 2.4, 3.2);
+    ctx.fillRect(cx + 2.2, cy - 13.5 - bob, 6, 3);
   }
   ctx.lineWidth = 1;
 }
 
-function drawAtmosphere() {
-  // Sombras suaves de nubes cruzando el mapa
+function drawBloomAndAtmosphere(t) {
   ctx.save();
-  for (const c of clouds) {
-    const g = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.r);
-    g.addColorStop(0, "rgba(15, 23, 42, 0.14)");
-    g.addColorStop(1, "rgba(15, 23, 42, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Luces de farolas y edificios (modo aditivo)
   ctx.globalCompositeOperation = "lighter";
+
+  // 1. Halos de luz de farolas (colores alternos)
   for (const l of lamps) {
     const cx = l.x * TILE + TILE / 2;
-    const cy = l.y * TILE + TILE / 2 - 16;
-    const rad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 85);
-    rad.addColorStop(0, "rgba(125, 211, 252, 0.25)");
-    rad.addColorStop(1, "rgba(125, 211, 252, 0)");
+    const cy = l.y * TILE + TILE / 2 - 18;
+    const r = 92 + Math.sin(t * 0.003 + l.x) * 6;
+    const rad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+    rad.addColorStop(0, `rgba(${l.rgb}, 0.34)`);
+    rad.addColorStop(0.5, `rgba(${l.rgb}, 0.11)`);
+    rad.addColorStop(1, `rgba(${l.rgb}, 0)`);
     ctx.fillStyle = rad;
     ctx.beginPath();
-    ctx.arc(cx, cy, 85, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Partículas luminosas
+  // 2. Resplandor ambiental de edificios
+  for (const b of BUILDINGS) {
+    const cx = (b.x + b.w / 2) * TILE;
+    const cy = (b.y + b.h / 2) * TILE - 10;
+    const r = Math.max(b.w, b.h) * TILE * 0.75;
+    const rad = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+    rad.addColorStop(0, `rgba(${b.glowRGB}, 0.22)`);
+    rad.addColorStop(1, `rgba(${b.glowRGB}, 0)`);
+    ctx.fillStyle = rad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 3. Brillo de los árboles de colores
+  for (const tr of trees) {
+    const cx = tr.x * TILE + TILE / 2;
+    const cy = tr.y * TILE + TILE / 2 - 6;
+    const rad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 42);
+    rad.addColorStop(0, `rgba(${tr.species.glow}, 0.24)`);
+    rad.addColorStop(1, `rgba(${tr.species.glow}, 0)`);
+    ctx.fillStyle = rad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 4. Partículas flotantes de datos/esporas
   for (const p of particles) {
     ctx.fillStyle = p.color;
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = 0.65;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  ctx.restore();
+}
+
+function drawScreenOverlay() {
+  // Lluvia cibernética sutil
+  ctx.save();
+  ctx.strokeStyle = "rgba(125, 211, 252, 0.16)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const r of rain) {
+    ctx.moveTo(r.x, r.y);
+    ctx.lineTo(r.x - 2.5, r.y + r.len);
+  }
+  ctx.stroke();
+
+  // Viñeta cinematográfica en los bordes de pantalla
+  const vig = ctx.createRadialGradient(
+    canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) * 0.35,
+    canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.78
+  );
+  vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+  vig.addColorStop(1, "rgba(3, 5, 14, 0.55)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.restore();
 }
 
@@ -874,15 +1032,29 @@ function render(t) {
     }
   }
 
-  // Flores sobre la hierba
-  for (const f of flowers) {
-    ctx.fillStyle = f.color;
+  // Charcos con reflejos de neón en el asfalto
+  for (const pd of puddles) {
+    const g = ctx.createRadialGradient(pd.x, pd.y, 1, pd.x, pd.y, pd.rx);
+    g.addColorStop(0, `rgba(${pd.color}, 0.24)`);
+    g.addColorStop(1, "rgba(6, 12, 28, 0.45)");
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(f.x, f.y, 2.5, 0, Math.PI * 2);
+    ctx.ellipse(pd.x, pd.y, pd.rx, pd.ry, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 2. Entidades ordenadas por profundidad (Y-sorting)
+  // Flores bioluminiscentes
+  for (const f of flowers) {
+    const glow = 0.65 + Math.sin(t * 0.004 + f.phase) * 0.35;
+    ctx.fillStyle = f.color;
+    ctx.globalAlpha = glow;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 2. Entidades con profundidad real (Y-sorting)
   const renderables = [];
   for (const b of BUILDINGS) {
     renderables.push({ sortY: (b.y + b.h) * TILE, draw: () => drawBuilding(b, t) });
@@ -891,16 +1063,19 @@ function render(t) {
     renderables.push({ sortY: (tr.y + 0.9) * TILE, draw: () => drawTree(tr, t) });
   }
   for (const l of lamps) {
-    renderables.push({ sortY: (l.y + 0.85) * TILE, draw: () => drawLamp(l.x, l.y) });
+    renderables.push({ sortY: (l.y + 0.85) * TILE, draw: () => drawLamp(l) });
   }
   renderables.push({ sortY: player.py + TILE * 0.92, draw: () => drawPlayer() });
 
   renderables.sort((a, b) => a.sortY - b.sortY);
   for (const item of renderables) item.draw();
 
-  // 3. Atmósfera, nubes e iluminación
-  drawAtmosphere();
+  // 3. Iluminación bloom y partículas
+  drawBloomAndAtmosphere(t);
   ctx.restore();
+
+  // 4. Lluvia y viñeta en pantalla
+  drawScreenOverlay();
 
   requestAnimationFrame(render);
 }
