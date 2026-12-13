@@ -483,3 +483,152 @@ canvas {
     padding: 8px 12px;
   }
 }
+/* BIT-DEX COMPLETA */
+.bitdex-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 16, 0.85);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  z-index: 27;
+}
+
+.bitdex-overlay.hidden {
+  display: none;
+}
+
+.bitdex-window {
+  width: 100%;
+  max-width: 560px;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, rgba(8, 14, 32, 0.98), rgba(20, 10, 38, 0.98));
+  border: 1.5px solid #00f0ff;
+  border-radius: 12px;
+  box-shadow: 0 0 28px rgba(0, 240, 255, 0.28);
+  overflow: hidden;
+}
+
+.bitdex-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(0, 240, 255, 0.12);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+.bitdex-count {
+  margin-left: 8px;
+  font-size: 0.72rem;
+  color: #f472b6;
+  font-family: monospace;
+}
+
+.btn-mini {
+  background: rgba(15, 23, 42, 0.9);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.5);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bitdex-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bmon-card {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-left: 3px solid var(--bmon-color, #00f0ff);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bmon-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.bmon-id {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-right: 6px;
+}
+
+.bmon-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.bmon-stage {
+  font-size: 0.66rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.bmon-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bmon-type {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(0, 240, 255, 0.14);
+  color: var(--bmon-color, #00f0ff);
+  border: 1px solid var(--bmon-color, #00f0ff);
+}
+
+.bmon-family {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.bmon-seen {
+  margin-left: auto;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.bmon-desc {
+  font-size: 0.75rem;
+  line-height: 1.38;
+  color: #cbd5e1;
+}
+
+@media (orientation: landscape) {
+  .bitdex-overlay {
+    padding: 36px 124px 44px;
+  }
+}
