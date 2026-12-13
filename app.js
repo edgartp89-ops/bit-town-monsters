@@ -6,7 +6,7 @@ const coordsEl = document.getElementById("coords");
 const dialogBox = document.getElementById("dialog-box");
 const dialogText = document.getElementById("dialog-text");
 
-const TILE_SIZE = 48;
+const TILE_SIZE = 64;
 const MAP_SIZE = 15;
 
 // Leyenda del mapa:
@@ -146,14 +146,14 @@ function drawTile(x, y, type) {
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       ctx.fillStyle = "#334155";
-      ctx.fillRect(px + 3, py + 3, TILE_SIZE - 6, TILE_SIZE - 6);
+      ctx.fillRect(px + 4, py + 4, TILE_SIZE - 8, TILE_SIZE - 8);
       break;
     case 2: // Zona salvaje
       ctx.fillStyle = "#064e3b";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       ctx.fillStyle = "#10b981";
-      ctx.fillRect(px + 10, py + 12, 5, 14);
-      ctx.fillRect(px + 28, py + 18, 5, 14);
+      ctx.fillRect(px + 14, py + 16, 6, 18);
+      ctx.fillRect(px + 38, py + 24, 6, 18);
       break;
     case 3: // Ayuntamiento
       ctx.fillStyle = "#1d4ed8";
@@ -171,20 +171,20 @@ function drawTile(x, y, type) {
       ctx.fillStyle = "#0369a1";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(px + 8, py + 22, 20, 4);
+      ctx.fillRect(px + 12, py + 30, 28, 5);
       break;
     case 6: // Edificio
       ctx.fillStyle = "#334155";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       ctx.fillStyle = "#475569";
-      ctx.fillRect(px + 6, py + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+      ctx.fillRect(px + 8, py + 8, TILE_SIZE - 16, TILE_SIZE - 16);
       break;
   }
 }
 
 function drawLabels() {
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 13px system-ui";
+  ctx.font = "bold 16px system-ui";
   ctx.textAlign = "center";
   ctx.fillText("AYTO.", 7.5 * TILE_SIZE, 3.1 * TILE_SIZE);
   ctx.fillText("GYM", 11.5 * TILE_SIZE, 6.1 * TILE_SIZE);
@@ -196,16 +196,16 @@ function drawPlayer() {
 
   ctx.fillStyle = "#00f0ff";
   ctx.beginPath();
-  ctx.arc(px + TILE_SIZE / 2, py + TILE_SIZE / 2, 14, 0, Math.PI * 2);
+  ctx.arc(px + TILE_SIZE / 2, py + TILE_SIZE / 2, 18, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = "#0b0f19";
-  let vx = px + 20, vy = py + 20;
-  if (player.dir === "up") vy -= 9;
-  if (player.dir === "down") vy += 9;
-  if (player.dir === "left") vx -= 9;
-  if (player.dir === "right") vx += 9;
-  ctx.fillRect(vx, vy, 8, 8);
+  let vx = px + 27, vy = py + 27;
+  if (player.dir === "up") vy -= 12;
+  if (player.dir === "down") vy += 12;
+  if (player.dir === "left") vx -= 12;
+  if (player.dir === "right") vx += 12;
+  ctx.fillRect(vx, vy, 10, 10);
 }
 
 function render() {
