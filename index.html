@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050814" />
   <title>Bit Town Monsters</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <div class="app-shell">
@@ -52,6 +52,24 @@
         </div>
       </div>
 
+      <!-- Pantalla completa de la BIT-DEX -->
+      <div id="bitdex-overlay" class="bitdex-overlay hidden" role="dialog" aria-label="Bit-Dex">
+        <div class="bitdex-window">
+          <div class="bitdex-header">
+            <div>
+              <span class="menu-title">📡 BIT-DEX // GEN 1</span>
+              <span class="bitdex-count" id="bitdex-count">30 BMon</span>
+            </div>
+            <button id="btn-bitdex-back" class="btn-mini">← Volver</button>
+          </div>
+          <div id="bitdex-list" class="bitdex-list"></div>
+          <div class="menu-footer">
+            <span>Desliza o usa ▲▼</span>
+            <span>B: Volver al menú</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Caja de diálogos -->
       <div id="dialog-box" class="dialog hidden">
         <p id="dialog-text"></p>
@@ -79,6 +97,6 @@
     </section>
   </div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
