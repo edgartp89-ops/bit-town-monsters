@@ -6,7 +6,7 @@ const coordsEl = document.getElementById("coords");
 const dialogBox = document.getElementById("dialog-box");
 const dialogText = document.getElementById("dialog-text");
 
-const TILE_SIZE = 32;
+const TILE_SIZE = 48;
 const MAP_SIZE = 15;
 
 // Leyenda del mapa:
@@ -50,6 +50,13 @@ let isDialogOpen = false;
 let activeDir = null;
 let moveInterval = null;
 
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.floor(rect.width);
+  canvas.height = Math.floor(rect.height);
+  render();
+}
+
 function showDialog(text) {
   dialogText.textContent = text;
   dialogBox.classList.remove("hidden");
@@ -65,11 +72,7 @@ function closeDialog() {
 function updateHUD() {
   coordsEl.textContent = `X:${player.x} Y:${player.y}`;
   const currentTile = map[player.y][player.x];
-  if (currentTile === 2) {
-    zoneNameEl.textContent = "Reserva Salvaje";
-  } else {
-    zoneNameEl.textContent = "Plaza Central";
-  }
+  zoneNameEl.textContent = currentTile === 2 ? "Reserva Salvaje" : "Plaza Central";
 }
 
 function tryMove(dir) {
@@ -95,7 +98,6 @@ function tryMove(dir) {
     player.y = nextY;
     updateHUD();
 
-    // Probabilidad de encuentro en Zona Salvaje (18%)
     if (targetTile === 2 && Math.random() < 0.18) {
       const m = WILD_MONSTERS[Math.floor(Math.random() * WILD_MONSTERS.length)];
       showDialog(`¡Un ${m.name} salvaje (${m.type}) apareció en la reserva! [Próximo paso: pantalla de combate]`);
@@ -144,14 +146,14 @@ function drawTile(x, y, type) {
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       ctx.fillStyle = "#334155";
-      ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+      ctx.fillRect(px + 3, py + 3, TILE_SIZE - 6, TILE_SIZE - 6);
       break;
-    case 2: // Zona salvaje (cyber-hierba)
+    case 2: // Zona salvaje
       ctx.fillStyle = "#064e3b";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       ctx.fillStyle = "#10b981";
-      ctx.fillRect(px + 6, py + 8, 4, 10);
-      ctx.fillRect(px + 18, py + 12, 4, 10);
+      ctx.fillRect(px + 10, py + 12, 5, 14);
+      ctx.fillRect(px + 28, py + 18, 5, 14);
       break;
     case 3: // Ayuntamiento
       ctx.fillStyle = "#1d4ed8";
@@ -169,20 +171,20 @@ function drawTile(x, y, type) {
       ctx.fillStyle = "#0369a1";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(px + 4, py + 14, 14, 3);
+      ctx.fillRect(px + 8, py + 22, 20, 4);
       break;
     case 6: // Edificio
       ctx.fillStyle = "#334155";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       ctx.fillStyle = "#475569";
-      ctx.fillRect(px + 4, py + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+      ctx.fillRect(px + 6, py + 6, TILE_SIZE - 12, TILE_SIZE - 12);
       break;
   }
 }
 
 function drawLabels() {
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 10px system-ui";
+  ctx.font = "bold 13px system-ui";
   ctx.textAlign = "center";
   ctx.fillText("AYTO.", 7.5 * TILE_SIZE, 3.1 * TILE_SIZE);
   ctx.fillText("GYM", 11.5 * TILE_SIZE, 6.1 * TILE_SIZE);
@@ -192,24 +194,30 @@ function drawPlayer() {
   const px = player.x * TILE_SIZE;
   const py = player.y * TILE_SIZE;
 
-  // Cuerpo
   ctx.fillStyle = "#00f0ff";
   ctx.beginPath();
-  ctx.arc(px + TILE_SIZE / 2, py + TILE_SIZE / 2, 10, 0, Math.PI * 2);
+  ctx.arc(px + TILE_SIZE / 2, py + TILE_SIZE / 2, 14, 0, Math.PI * 2);
   ctx.fill();
 
-  // Indicador de dirección (visor)
   ctx.fillStyle = "#0b0f19";
-  let vx = px + 13, vy = py + 13;
-  if (player.dir === "up") vy -= 6;
-  if (player.dir === "down") vy += 6;
-  if (player.dir === "left") vx -= 6;
-  if (player.dir === "right") vx += 6;
-  ctx.fillRect(vx, vy, 6, 6);
+  let vx = px + 20, vy = py + 20;
+  if (player.dir === "up") vy -= 9;
+  if (player.dir === "down") vy += 9;
+  if (player.dir === "left") vx -= 9;
+  if (player.dir === "right") vx += 9;
+  ctx.fillRect(vx, vy, 8, 8);
 }
 
 function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Cámara centrada en el jugador
+  const camX = Math.floor(canvas.width / 2 - (player.x + 0.5) * TILE_SIZE);
+  const camY = Math.floor(canvas.height / 2 - (player.y + 0.5) * TILE_SIZE);
+
+  ctx.save();
+  ctx.translate(camX, camY);
+
   for (let y = 0; y < MAP_SIZE; y++) {
     for (let x = 0; x < MAP_SIZE; x++) {
       drawTile(x, y, map[y][x]);
@@ -217,9 +225,10 @@ function render() {
   }
   drawLabels();
   drawPlayer();
+
+  ctx.restore();
 }
 
-// Movimiento continuo al mantener pulsado el D-pad
 function startMoving(dir, btn) {
   stopMoving();
   activeDir = dir;
@@ -235,7 +244,6 @@ function stopMoving() {
   document.querySelectorAll(".btn-dir.active").forEach(b => b.classList.remove("active"));
 }
 
-// Eventos táctiles y de ratón (Pointer Events)
 document.querySelectorAll(".btn-dir").forEach(btn => {
   const dir = btn.dataset.dir;
   btn.addEventListener("pointerdown", e => {
@@ -257,7 +265,6 @@ document.getElementById("btn-b").addEventListener("pointerdown", e => {
   if (isDialogOpen) closeDialog();
 });
 
-// Controles de teclado para probar en PC
 window.addEventListener("keydown", e => {
   if (["ArrowUp", "w", "W"].includes(e.key)) tryMove("up");
   if (["ArrowDown", "s", "S"].includes(e.key)) tryMove("down");
@@ -267,6 +274,7 @@ window.addEventListener("keydown", e => {
   if (e.key === "Escape" && isDialogOpen) closeDialog();
 });
 
-// Arranque inicial
+window.addEventListener("resize", resizeCanvas);
+
 updateHUD();
-render();
+resizeCanvas();
