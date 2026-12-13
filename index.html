@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050814" />
   <title>Bit Town Monsters</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <div class="app-shell">
@@ -64,8 +64,63 @@
           </div>
           <div id="bitdex-list" class="bitdex-list"></div>
           <div class="menu-footer">
-            <span>Desliza o usa ▲▼</span>
+            <span>Toca un BMon para ver su ficha</span>
             <span>B: Volver al menú</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ficha Individual de BMon -->
+      <div id="bmon-sheet-overlay" class="bitdex-overlay hidden" role="dialog" aria-label="Ficha BMon">
+        <div class="bitdex-window sheet-window">
+          <div class="bitdex-header">
+            <div>
+              <span class="menu-title" id="sheet-title">#001 VOLTIX</span>
+              <span class="bitdex-count" id="sheet-stage">Fase 1/3</span>
+            </div>
+            <button id="btn-sheet-back" class="btn-mini">← Volver</button>
+          </div>
+          <div id="sheet-content" class="sheet-content"></div>
+          <div class="menu-footer">
+            <span>Simulador de nivel activo</span>
+            <span>B: Volver a Bit-Dex</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla de Combate y Captura -->
+      <div id="battle-overlay" class="battle-overlay hidden" role="dialog" aria-label="Combate BMon">
+        <div class="battle-arena">
+          <!-- Enemigo (arriba derecha) -->
+          <div class="battle-row enemy-row">
+            <div class="battle-hud">
+              <div class="battle-hud-top">
+                <strong id="battle-enemy-name">Voltix</strong>
+                <span id="battle-enemy-lv" class="battle-lv">Nv.5</span>
+              </div>
+              <div class="stat-bar"><div id="battle-enemy-hp-bar" class="stat-fill hp" style="width:100%"></div></div>
+              <div id="battle-enemy-hp-text" class="battle-hp-txt">24/24</div>
+            </div>
+            <div id="battle-enemy-sprite" class="battle-sprite bmon-animated"></div>
+          </div>
+
+          <!-- Jugador (abajo izquierda) -->
+          <div class="battle-row player-row">
+            <div id="battle-player-sprite" class="battle-sprite bmon-animated"></div>
+            <div class="battle-hud">
+              <div class="battle-hud-top">
+                <strong id="battle-player-name">Voltix</strong>
+                <span id="battle-player-lv" class="battle-lv">Nv.5</span>
+              </div>
+              <div class="stat-bar"><div id="battle-player-hp-bar" class="stat-fill hp" style="width:100%"></div></div>
+              <div id="battle-player-hp-text" class="battle-hp-txt">24/24</div>
+            </div>
+          </div>
+
+          <!-- Log y Botones de Combate -->
+          <div class="battle-panel">
+            <p id="battle-log" class="battle-log">¡Combate iniciado!</p>
+            <div id="battle-actions" class="battle-actions"></div>
           </div>
         </div>
       </div>
@@ -97,7 +152,9 @@
     </section>
   </div>
 
-  <script src="bmon-art.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="bmon-data.js?v=14"></script>
+  <script src="bmon-art.js?v=14"></script>
+  <script src="app.js?v=14"></script>
+  <script src="battle.js?v=14"></script>
 </body>
 </html>
