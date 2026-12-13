@@ -469,7 +469,7 @@ function saveGame() {
   }
 }
 
-// --- BIT-DEX COMPLETA ---
+// --- BIT-DEX COMPLETA CON AVATARES DE 22 CAPAS ---
 function openBitDex() {
   isBitDexOpen = true;
   bitdexCountEl.textContent = `${gameState.seen.length}/${BIT_DEX.length} avistados`;
@@ -477,19 +477,22 @@ function openBitDex() {
     const seen = gameState.seen.includes(b.name);
     return `
       <article class="bmon-card" style="--bmon-color:${b.color}">
-        <div class="bmon-top">
-          <div>
-            <span class="bmon-id">#${String(b.num).padStart(3, "0")}</span>
-            <span class="bmon-name">${b.name}</span>
+        <div class="bmon-avatar">${renderBMonSVG(b)}</div>
+        <div class="bmon-info">
+          <div class="bmon-top">
+            <div>
+              <span class="bmon-id">#${String(b.num).padStart(3, "0")}</span>
+              <span class="bmon-name">${b.name}</span>
+            </div>
+            <span class="bmon-stage">${b.stage}</span>
           </div>
-          <span class="bmon-stage">${b.stage}</span>
+          <div class="bmon-meta">
+            <span class="bmon-type">${b.type}</span>
+            <span class="bmon-family">${b.family}</span>
+            ${seen ? '<span class="bmon-seen">● AVISTADO</span>' : ""}
+          </div>
+          <p class="bmon-desc">${b.desc}</p>
         </div>
-        <div class="bmon-meta">
-          <span class="bmon-type">${b.type}</span>
-          <span class="bmon-family">${b.family}</span>
-          ${seen ? '<span class="bmon-seen">● AVISTADO</span>' : ""}
-        </div>
-        <p class="bmon-desc">${b.desc}</p>
       </article>
     `;
   }).join("");
