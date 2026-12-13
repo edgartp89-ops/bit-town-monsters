@@ -17,62 +17,18 @@ const bitdexListEl = document.getElementById("bitdex-list");
 const bitdexCountEl = document.getElementById("bitdex-count");
 const btnBitdexBack = document.getElementById("btn-bitdex-back");
 
+const bmonSheetEl = document.getElementById("bmon-sheet-overlay");
+const sheetTitleEl = document.getElementById("sheet-title");
+const sheetStageEl = document.getElementById("sheet-stage");
+const sheetContentEl = document.getElementById("sheet-content");
+const btnSheetBack = document.getElementById("btn-sheet-back");
+
 const TILE = 44;
 const MAP_SIZE = 70;
 const MOVE_SPEED = 0.0085;
 const SAVE_KEY = "bit_town_monsters_save_v2";
 
-// --- CATÁLOGO BIT-DEX: 30 BIT-MONSTERS (9 LÍNEAS EVOLUTIVAS CONSECUTIVAS) ---
-const BIT_DEX = [
-  // Línea 1: Voltix (3 fases)
-  { num: 1, name: "Voltix", type: "Eléctrico / Cyber", family: "Línea Voltix", stage: "Fase 1/3", color: "#38bdf8", wild: true, desc: "Pequeño BMon cargado de estática urbana. Se alimenta de microcorrientes en las farolas de Bit Town." },
-  { num: 2, name: "Voltrix", type: "Eléctrico / Cyber", family: "Línea Voltix", stage: "Fase 2/3", color: "#38bdf8", wild: false, desc: "Al evolucionar desarrolla bobinas dorsales que le permiten desplazarse a la velocidad de un pulso de fibra óptica." },
-  { num: 3, name: "Voltitan", type: "Eléctrico / Cyber", family: "Línea Voltix", stage: "Fase 3/3", color: "#00f0ff", wild: false, desc: "Coloso energético capaz de abastecer un distrito entero durante un apagón si confía plenamente en su entrenador." },
-
-  // Línea 2: Neoflora (3 fases)
-  { num: 4, name: "Neoflora", type: "Bio / Luz", family: "Línea Neoflora", stage: "Fase 1/3", color: "#34d399", wild: true, desc: "Brote bioluminiscente nacido en la Reserva Salvaje. Sus pétalos brillan con más fuerza cuando siente afecto." },
-  { num: 5, name: "Floravolt", type: "Bio / Luz", family: "Línea Neoflora", stage: "Fase 2/3", color: "#34d399", wild: false, desc: "Convierte la luz de los neones nocturnos en fotosíntesis pura, liberando esporas curativas a su alrededor." },
-  { num: 6, name: "Solaraiz", type: "Bio / Luz", family: "Línea Neoflora", stage: "Fase 3/3", color: "#4ade80", wild: false, desc: "Guardián botánico de aura radiante. Sus raíces conectan con la red ecológica de la ciudad para purificar el aire." },
-
-  // Línea 3: Ferrobit (4 fases)
-  { num: 7, name: "Ferrobit", type: "Acero / Núcleo", family: "Línea Ferrobit", stage: "Fase 1/4", color: "#94a3b8", wild: true, desc: "BMon compacto recubierto de aleación reciclada. Suele esconderse cerca de torres residenciales y talleres." },
-  { num: 8, name: "Ferronox", type: "Acero / Núcleo", family: "Línea Ferrobit", stage: "Fase 2/4", color: "#94a3b8", wild: false, desc: "Su coraza se refuerza con placas magnéticas que repelen ataques físicos con chispas metálicas." },
-  { num: 9, name: "Titanbit", type: "Acero / Núcleo", family: "Línea Ferrobit", stage: "Fase 3/4", color: "#cbd5e1", wild: false, desc: "Acorazado pesado de paso firme. Muy valorado en combates de gimnasio por su resistencia casi inquebrantable." },
-  { num: 10, name: "Aegisbit", type: "Acero / Núcleo", family: "Línea Ferrobit", stage: "Fase 4/4", color: "#e2e8f0", wild: false, desc: "Forma definitiva de defensa absoluta. Genera escudos holográficos capaces de proteger a todo un equipo." },
-
-  // Línea 4: Pyrocore (3 fases)
-  { num: 11, name: "Pyrocore", type: "Plasma / Fuego", family: "Línea Pyrocore", stage: "Fase 1/3", color: "#fb923c", wild: true, desc: "Núcleo térmico inquieto que chisporrotea al correr. Su temperatura sube cuando está emocionado por combatir." },
-  { num: 12, name: "Ignipulso", type: "Plasma / Fuego", family: "Línea Pyrocore", stage: "Fase 2/3", color: "#f97316", wild: false, desc: "Propulsa llamaradas de plasma azulado desde sus brazos, dejando estelas incandescentes en el asfalto." },
-  { num: 13, name: "Supernova", type: "Plasma / Fuego", family: "Línea Pyrocore", stage: "Fase 3/3", color: "#ef4444", wild: false, desc: "Encarnación de un reactor estelar en miniatura. Solo los entrenadores con alto vínculo controlan su potencia." },
-
-  // Línea 5: Aqualink (3 fases)
-  { num: 14, name: "Aqualink", type: "Hidro / Datos", family: "Línea Aqualink", stage: "Fase 1/3", color: "#22d3ee", wild: true, desc: "Criatura anfibia que nada por los canales energéticos. Transmite mensajes codificados mediante ondas en el agua." },
-  { num: 15, name: "Hidronet", type: "Hidro / Datos", family: "Línea Aqualink", stage: "Fase 2/3", color: "#06b6d4", wild: false, desc: "Su cuerpo semilíquido refracta la luz de la ciudad para camuflarse y lanzar chorros de alta presión." },
-  { num: 16, name: "Leviadat", type: "Hidro / Datos", family: "Línea Aqualink", stage: "Fase 3/3", color: "#0ea5e9", wild: false, desc: "Majestuoso leviatán digital que domina las corrientes profundas y procesa datos climáticos en tiempo real." },
-
-  // Línea 6: Umbrabyte (3 fases)
-  { num: 17, name: "Umbrabyte", type: "Sombra / Cyber", family: "Línea Umbrabyte", stage: "Fase 1/3", color: "#c084fc", wild: true, desc: "Travieso BMon nocturno que se desliza entre las sombras de los callejones y hace parpadear los carteles neón." },
-  { num: 18, name: "Noctucode", type: "Sombra / Cyber", family: "Línea Umbrabyte", stage: "Fase 2/3", color: "#a855f7", wild: false, desc: "Teje ilusiones con código corrupto para desorientar a sus rivales antes de atacar desde la penumbra." },
-  { num: 19, name: "Espectrobit", type: "Sombra / Cyber", family: "Línea Umbrabyte", stage: "Fase 3/3", color: "#d946ef", wild: false, desc: "Entidad fantasmal de alta frecuencia. Puede atravesar muros de datos y aparecer detrás de su objetivo." },
-
-  // Línea 7: Aeropixel (3 fases)
-  { num: 20, name: "Aeropixel", type: "Viento / Luz", family: "Línea Aeropixel", stage: "Fase 1/3", color: "#7dd3fc", wild: true, desc: "Ave cibernética ligera que planea entre los tejados de Bit Town siguiendo las corrientes térmicas." },
-  { num: 21, name: "Ciclodron", type: "Viento / Luz", family: "Línea Aeropixel", stage: "Fase 2/3", color: "#38bdf8", wild: false, desc: "Sus alas generan turbinas silenciosas que le permiten ejecutar giros imposibles en pleno vuelo." },
-  { num: 22, name: "Stratosbit", type: "Viento / Luz", family: "Línea Aeropixel", stage: "Fase 3/3", color: "#60a5fa", wild: false, desc: "Señor de la estratosfera urbana. Vigila la ciudad desde las alturas y desciende como un rayo en combate." },
-
-  // Línea 8: Crystalkin (3 fases)
-  { num: 23, name: "Crystalkin", type: "Cristal / Núcleo", family: "Línea Crystalkin", stage: "Fase 1/3", color: "#f472b6", wild: true, desc: "Pequeño golem de cuarzo sintético que almacena recuerdos de su entrenador dentro de sus facetas brillantes." },
-  { num: 24, name: "Prismabit", type: "Cristal / Núcleo", family: "Línea Crystalkin", stage: "Fase 2/3", color: "#ec4899", wild: false, desc: "Descompone los ataques enemigos en haces multicolores y los devuelve multiplicados." },
-  { num: 25, name: "Diamantex", type: "Cristal / Núcleo", family: "Línea Crystalkin", stage: "Fase 3/3", color: "#f43f5e", wild: false, desc: "Estructura cristalina perfecta casi indestructible. Su brillo se intensifica con los años de vínculo." },
-
-  // Línea 9: Nanoling (5 fases - Evolución progresiva especial)
-  { num: 26, name: "Nanoling", type: "Bio / Datos", family: "Línea Nanoling", stage: "Fase 1/5", color: "#facc15", wild: true, desc: "Colonia diminuta de nanobots orgánicos. Es curioso, dócil y aprende imitando los gestos de su entrenador." },
-  { num: 27, name: "Microbit", type: "Bio / Datos", family: "Línea Nanoling", stage: "Fase 2/5", color: "#facc15", wild: false, desc: "Al agrupar más unidades adquiere forma definida y capacidad para reparar pequeños circuitos dañados." },
-  { num: 28, name: "Sintecore", type: "Bio / Datos", family: "Línea Nanoling", stage: "Fase 3/5", color: "#eab308", wild: false, desc: "Desarrolla un núcleo consciente central que adapta sus estadísticas según el estilo de combate de su dueño." },
-  { num: 29, name: "Hipermorf", type: "Bio / Datos", family: "Línea Nanoling", stage: "Fase 4/5", color: "#f59e0b", wild: false, desc: "Cambia de forma en milisegundos para responder a cualquier tipo elemental en la arena." },
-  { num: 30, name: "Omnibit", type: "Bio / Datos", family: "Línea Nanoling", stage: "Fase 5/5", color: "#fde047", wild: false, desc: "Culminación evolutiva legendaria de Bit Town. Solo alcanza esta fase tras un vínculo forjado durante temporadas." }
-];
-
+// BIT_DEX y calcBMonStats se cargan desde bmon-data.js
 const WILD_POOL = BIT_DEX.filter(m => m.wild);
 
 const gameState = {
@@ -91,7 +47,6 @@ const gameState = {
   seen: ["Voltix"]
 };
 
-// Edificios Cyberpunk variados distribuidos por distritos
 const BUILDINGS = [
   {
     id: "ayto", name: "AYUNTAMIENTO", style: "citadel", holo: "crown",
@@ -251,7 +206,7 @@ const NPC_TEMPLATES = [
   { name: "Prof. Orin", role: "Zoólogo", x: 50, y: 42, patrol: "horizontal", jacket: "#059669", hair: "#e2e8f0", visor: "#34d399", dialog: "PROF. ORIN: En el Bio-Zoológico estudiamos las 30 especies registradas en la Bit-Dex. ¡Algunas como Nanoling tienen hasta 5 fases!" },
   { name: "Nora", role: "Ciudadana", x: 36, y: 14, patrol: "vertical", jacket: "#db2777", hair: "#1e1b4b", visor: "#f472b6", dialog: "NORA: Dicen que el próximo alcalde podrá bajar los impuestos del distrito comercial o invertir en mejorar la Reserva Salvaje." },
   { name: "Jax", role: "Gamer", x: 20, y: 41, patrol: "idle", jacket: "#4f46e5", hair: "#0f172a", visor: "#38bdf8", dialog: "JAX: Paso las noches en el Arcade Neón analizando estadísticas. ¿Sabías que Voltix es rapidísimo pero frágil contra Acero?" },
-  { name: "Sora", role: "Exploradora", x: 18, y: 16, patrol: "vertical", jacket: "#0d9488", hair: "#312e81", visor: "#2dd4bf", dialog: "SORA: Justo al noroeste empieza la Reserva Bio-Salvaje. Camina por la hierba luminosa para avistar especies nuevas." },
+  { name: "Sora", role: "Exploradora", x: 18, y: 16, patrol: "vertical", jacket: "#0d9488", hair: "#312e81", visor: "#2dd4bf", dialog: "SORA: Justo al noroeste empieza la Reserva Bio-Salvaje. Camina por la hierba luminosa para combatir y capturar especies nuevas." },
   { name: "Dante", role: "Vecino", x: 15, y: 52, patrol: "horizontal", jacket: "#475569", hair: "#1c1917", visor: "#fb923c", dialog: "DANTE: El Barrio Residencial es tranquilo, pero por la noche los árboles Cyber-Sakura iluminan toda la calle." },
   { name: "Emi", role: "Barista", x: 27, y: 41, patrol: "idle", jacket: "#b45309", hair: "#78350f", visor: "#fde047", dialog: "EMI: ¿Un café sintético en el Café Holo? Aquí nos enteramos de todos los pactos políticos antes de las elecciones." },
   { name: "Ryu", role: "Ojeador", x: 52, y: 53, patrol: "horizontal", jacket: "#1d4ed8", hair: "#0f172a", visor: "#00f0ff", dialog: "RYU: En la Reserva Sureste he visto destellos de Pyrocore, Crystalkin y Aqualink. ¡Lleva suficientes Bit-Cápsulas!" },
@@ -259,7 +214,7 @@ const NPC_TEMPLATES = [
   { name: "Zed", role: "Mensajero", x: 34, y: 44, patrol: "vertical", jacket: "#be123c", hair: "#1e293b", visor: "#fda4af", dialog: "ZED: Reparto paquetes por toda la Avenida Neón. Esta ciudad es enorme comparada con el viejo sector inicial." },
   { name: "Lia", role: "Botánica", x: 50, y: 49, patrol: "idle", jacket: "#15803d", hair: "#3f6212", visor: "#a3e635", dialog: "LIA: El Invernadero Bio mantiene vivas las esporas que atraen a los Neoflora. ¡Respeta el ecosistema!" },
   { name: "Marco", role: "Turista", x: 34, y: 20, patrol: "horizontal", jacket: "#6366f1", hair: "#334155", visor: "#c084fc", dialog: "MARCO: He venido desde otra región solo para ver el holograma del Ayuntamiento. ¡Es impresionante!" },
-  { name: "Cora", role: "Veterana", x: 24, y: 60, patrol: "idle", jacket: "#334155", hair: "#94a3b8", visor: "#38bdf8", dialog: "CORA: Abre el menú con START y entra en la Bit-Dex para consultar las 30 especies registradas y sus líneas evolutivas." }
+  { name: "Cora", role: "Veterana", x: 24, y: 60, patrol: "idle", jacket: "#334155", hair: "#94a3b8", visor: "#38bdf8", dialog: "CORA: Abre el menú con START y entra en la Bit-Dex para ver las fichas, animaciones y stats por nivel de los 30 BMon." }
 ];
 
 const npcs = [];
@@ -436,6 +391,7 @@ const camera = { x: 34 * TILE, y: 34 * TILE };
 let isDialogOpen = false;
 let isMenuOpen = false;
 let isBitDexOpen = false;
+let isSheetOpen = false;
 let menuIndex = 0;
 let heldDir = null;
 let lastTime = 0;
@@ -469,14 +425,14 @@ function saveGame() {
   }
 }
 
-// --- BIT-DEX COMPLETA CON AVATARES DE 22 CAPAS ---
+// --- BIT-DEX Y FICHA INDIVIDUAL ---
 function openBitDex() {
   isBitDexOpen = true;
   bitdexCountEl.textContent = `${gameState.seen.length}/${BIT_DEX.length} avistados`;
   bitdexListEl.innerHTML = BIT_DEX.map(b => {
     const seen = gameState.seen.includes(b.name);
     return `
-      <article class="bmon-card" style="--bmon-color:${b.color}">
+      <article class="bmon-card" data-num="${b.num}" style="--bmon-color:${b.color}">
         <div class="bmon-avatar">${renderBMonSVG(b)}</div>
         <div class="bmon-info">
           <div class="bmon-top">
@@ -496,6 +452,11 @@ function openBitDex() {
       </article>
     `;
   }).join("");
+
+  bitdexListEl.querySelectorAll(".bmon-card").forEach(card => {
+    card.addEventListener("click", () => openBMonSheet(parseInt(card.dataset.num, 10)));
+  });
+
   bitdexListEl.scrollTop = 0;
   bitdexOverlayEl.classList.remove("hidden");
 }
@@ -505,9 +466,86 @@ function closeBitDex() {
   bitdexOverlayEl.classList.add("hidden");
 }
 
+function openBMonSheet(num, level = 5) {
+  const b = BIT_DEX.find(item => item.num === num);
+  if (!b) return;
+  isSheetOpen = true;
+  sheetTitleEl.textContent = `#${String(b.num).padStart(3, "0")} ${b.name.toUpperCase()}`;
+  sheetStageEl.textContent = b.stage;
+
+  const renderStats = (lv) => {
+    const st = calcBMonStats(b, lv, 0);
+    const pct = (val, max) => Math.min(100, Math.round((val / max) * 100));
+    sheetContentEl.innerHTML = `
+      <div class="sheet-hero">
+        <div id="sheet-avatar" class="bmon-avatar-lg bmon-animated">${renderBMonSVG(b)}</div>
+        <div class="sheet-summary">
+          <span class="bmon-type" style="--bmon-color:${b.color};align-self:flex-start">${b.type}</span>
+          <span class="bmon-family">${b.family}</span>
+          <p class="bmon-desc">${b.desc}</p>
+          <button id="btn-test-atk" class="btn-test-atk">⚡ Probar Ataque</button>
+        </div>
+      </div>
+
+      <div class="level-control">
+        <span class="level-badge">Nv. ${lv}</span>
+        <input id="lv-slider" type="range" min="1" max="100" value="${lv}" />
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label"><span>HP</span><span class="stat-val">${st.hp}</span></div>
+          <div class="stat-bar"><div class="stat-fill hp" style="width:${pct(st.hp, 380)}%"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label"><span>ATAQUE</span><span class="stat-val">${st.atk}</span></div>
+          <div class="stat-bar"><div class="stat-fill atk" style="width:${pct(st.atk, 260)}%"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label"><span>DEFENSA</span><span class="stat-val">${st.def}</span></div>
+          <div class="stat-bar"><div class="stat-fill def" style="width:${pct(st.def, 280)}%"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label"><span>VELOCIDAD</span><span class="stat-val">${st.spd}</span></div>
+          <div class="stat-bar"><div class="stat-fill spd" style="width:${pct(st.spd, 270)}%"></div></div>
+        </div>
+      </div>
+
+      <div class="detail-title" style="margin:2px 0 0">Movimientos de Combate</div>
+      <div class="moves-list">
+        ${b.moves.map(mv => `
+          <div class="move-row">
+            <strong>${mv.name}</strong>
+            <span style="color:#38bdf8">${mv.type} · Pot. ${mv.power}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    document.getElementById("lv-slider").addEventListener("input", e => {
+      renderStats(parseInt(e.target.value, 10));
+    });
+    document.getElementById("btn-test-atk").addEventListener("click", () => {
+      const av = document.getElementById("sheet-avatar");
+      av.classList.remove("attacking");
+      void av.offsetWidth;
+      av.classList.add("attacking");
+    });
+  };
+
+  renderStats(level);
+  bmonSheetEl.classList.remove("hidden");
+}
+
+function closeBMonSheet() {
+  isSheetOpen = false;
+  bmonSheetEl.classList.add("hidden");
+}
+
 // --- MENÚ START ---
 function toggleStartMenu() {
-  if (isDialogOpen) return;
+  if (window.isBattleOpen || isDialogOpen) return;
+  if (isSheetOpen) closeBMonSheet();
   if (isBitDexOpen) {
     closeBitDex();
     closeStartMenu();
@@ -539,6 +577,7 @@ function updateMenuSelection() {
 }
 
 function navigateMenu(dir) {
+  if (isSheetOpen) return;
   if (isBitDexOpen) {
     if (dir === "up") bitdexListEl.scrollBy({ top: -120, behavior: "smooth" });
     if (dir === "down") bitdexListEl.scrollBy({ top: 120, behavior: "smooth" });
@@ -681,7 +720,7 @@ function isTileBlocked(x, y, ignoreNpc = null) {
 }
 
 function startStep(dir) {
-  if (isDialogOpen || isMenuOpen || isBitDexOpen || player.moving) return;
+  if (window.isBattleOpen || isDialogOpen || isMenuOpen || isBitDexOpen || isSheetOpen || player.moving) return;
 
   player.dir = dir;
   let nx = player.x;
@@ -702,7 +741,7 @@ function startStep(dir) {
 }
 
 function interact() {
-  if (isBitDexOpen) return;
+  if (window.isBattleOpen || isBitDexOpen || isSheetOpen) return;
   if (isMenuOpen) { executeMenuAction(); return; }
   if (isDialogOpen) { closeDialog(); return; }
 
@@ -739,7 +778,7 @@ function interact() {
 }
 
 function updateNPCs(dt) {
-  if (isDialogOpen || isMenuOpen || isBitDexOpen) return;
+  if (window.isBattleOpen || isDialogOpen || isMenuOpen || isBitDexOpen || isSheetOpen) return;
 
   for (const n of npcs) {
     if (n.patrol === "idle") continue;
@@ -800,10 +839,10 @@ function update(dt) {
       updateHUD();
 
       if (terrain[player.y][player.x] === "G" && Math.random() < 0.16) {
+        heldDir = null;
         const m = WILD_POOL[Math.floor(Math.random() * WILD_POOL.length)];
-        if (!gameState.seen.includes(m.name)) gameState.seen.push(m.name);
-        showDialog(`¡Un ${m.name} salvaje (#${String(m.num).padStart(3, "0")} · ${m.type}) apareció en la reserva! Registrado en tu Bit-Dex.`);
-      } else if (heldDir && !isMenuOpen && !isBitDexOpen) {
+        startWildBattle(m);
+      } else if (heldDir && !window.isBattleOpen && !isMenuOpen && !isBitDexOpen && !isSheetOpen) {
         startStep(heldDir);
       }
     } else {
@@ -811,7 +850,7 @@ function update(dt) {
       player.px = (player.fromX + (player.x - player.fromX) * t) * TILE;
       player.py = (player.fromY + (player.y - player.fromY) * t) * TILE;
     }
-  } else if (heldDir && !isDialogOpen && !isMenuOpen && !isBitDexOpen) {
+  } else if (heldDir && !window.isBattleOpen && !isDialogOpen && !isMenuOpen && !isBitDexOpen && !isSheetOpen) {
     startStep(heldDir);
   }
 
@@ -1501,7 +1540,8 @@ function render(t) {
 
 // --- CONTROLES ---
 function setDir(dir, btn) {
-  if (isMenuOpen || isBitDexOpen) { navigateMenu(dir); return; }
+  if (window.isBattleOpen) return;
+  if (isMenuOpen || isBitDexOpen || isSheetOpen) { navigateMenu(dir); return; }
   heldDir = dir;
   document.querySelectorAll(".btn-dir.active").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
@@ -1522,11 +1562,14 @@ document.querySelectorAll(".btn-dir").forEach(btn => {
 
 btnStart.addEventListener("pointerdown", e => { e.preventDefault(); toggleStartMenu(); });
 btnBitdexBack.addEventListener("pointerdown", e => { e.preventDefault(); closeBitDex(); });
+btnSheetBack.addEventListener("pointerdown", e => { e.preventDefault(); closeBMonSheet(); });
 
 document.getElementById("btn-a").addEventListener("pointerdown", e => { e.preventDefault(); interact(); });
 document.getElementById("btn-b").addEventListener("pointerdown", e => {
   e.preventDefault();
-  if (isBitDexOpen) closeBitDex();
+  if (window.isBattleOpen) return;
+  if (isSheetOpen) closeBMonSheet();
+  else if (isBitDexOpen) closeBitDex();
   else if (isMenuOpen) closeStartMenu();
   else if (isDialogOpen) closeDialog();
 });
@@ -1548,14 +1591,16 @@ const keyToDir = {
 };
 
 window.addEventListener("keydown", e => {
+  if (window.isBattleOpen) return;
   if (e.key === "m" || e.key === "M" || e.key === "Tab") { e.preventDefault(); toggleStartMenu(); return; }
   if (keyToDir[e.key]) {
-    if (isMenuOpen || isBitDexOpen) navigateMenu(keyToDir[e.key]);
+    if (isMenuOpen || isBitDexOpen || isSheetOpen) navigateMenu(keyToDir[e.key]);
     else heldDir = keyToDir[e.key];
   }
   if ([" ", "Enter"].includes(e.key)) interact();
   if (e.key === "Escape") {
-    if (isBitDexOpen) closeBitDex();
+    if (isSheetOpen) closeBMonSheet();
+    else if (isBitDexOpen) closeBitDex();
     else if (isMenuOpen) closeStartMenu();
     else if (isDialogOpen) closeDialog();
   }
