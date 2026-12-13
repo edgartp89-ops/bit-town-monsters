@@ -6,20 +6,53 @@
   <meta name="theme-color" content="#050814" />
   <title>Bit Town Monsters</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <div class="app-shell">
     <header class="hud">
       <div class="hud-left">
         <span class="badge">AÑO 1 · T1</span>
-        <span id="zone-name">Avenida Central</span>
+        <span id="zone-name">Avenida Neón</span>
       </div>
       <div class="hud-right" id="coords">X:13 Y:12</div>
     </header>
 
     <main class="viewport">
       <canvas id="gameCanvas"></canvas>
+
+      <!-- Menú Principal (START) -->
+      <div id="start-menu" class="start-menu hidden" role="dialog" aria-label="Menú principal">
+        <div class="menu-window">
+          <div class="menu-header">
+            <span class="menu-title">BIT-OS // MENÚ</span>
+            <span class="menu-credits" id="menu-credits">500 ₡</span>
+          </div>
+
+          <div class="menu-body">
+            <ul id="menu-list" class="menu-list">
+              <li class="menu-item active" data-action="team"><span>⚡</span> EQUIPO</li>
+              <li class="menu-item" data-action="dex"><span>📡</span> BIT-DEX</li>
+              <li class="menu-item" data-action="bag"><span>🎒</span> MOCHILA</li>
+              <li class="menu-item" data-action="city"><span>🏛️</span> CIUDAD</li>
+              <li class="menu-item" data-action="trainer"><span>🪪</span> ENTRENADOR</li>
+              <li class="menu-item" data-action="save"><span>💾</span> GUARDAR</li>
+              <li class="menu-item" data-action="close"><span>✖</span> SALIR</li>
+            </ul>
+
+            <div id="menu-detail" class="menu-detail">
+              <p class="detail-hint">Usa ▲▼ + A o toca una opción</p>
+            </div>
+          </div>
+
+          <div class="menu-footer">
+            <span>A: Abrir</span>
+            <span>B / START: Cerrar</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caja de diálogos -->
       <div id="dialog-box" class="dialog hidden">
         <p id="dialog-text"></p>
         <span class="dialog-hint">Pulsa A o Espacio para continuar</span>
@@ -35,6 +68,10 @@
         <button class="btn-dir down" data-dir="down" aria-label="Abajo">▼</button>
       </div>
 
+      <div class="center-controls">
+        <button id="btn-start" class="btn-start" aria-label="Abrir menú principal">START</button>
+      </div>
+
       <div class="actions">
         <button id="btn-b" class="btn-action secondary">B</button>
         <button id="btn-a" class="btn-action primary">A</button>
@@ -42,6 +79,6 @@
     </section>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
