@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050814" />
   <title>Bit Town Monsters</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=30" />
 </head>
 <body>
   <div class="app-shell">
@@ -20,6 +20,7 @@
 
     <main class="viewport">
       <canvas id="gameCanvas"></canvas>
+      <div id="objective" class="objective" aria-live="polite"></div>
 
       <!-- Menú Principal (START) -->
       <div id="start-menu" class="start-menu hidden" role="dialog" aria-label="Menú principal">
@@ -48,6 +49,25 @@
           <div class="menu-footer">
             <span>A: Abrir</span>
             <span>B / START: Cerrar</span>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Pantalla completa del EQUIPO -->
+      <div id="team-overlay" class="bitdex-overlay hidden" role="dialog" aria-label="Equipo BMon">
+        <div class="bitdex-window">
+          <div class="bitdex-header">
+            <div>
+              <span class="menu-title">⚡ TU EQUIPO</span>
+              <span class="bitdex-count" id="team-count">1/6 BMon</span>
+            </div>
+            <button id="btn-team-back" class="btn-mini">← Volver</button>
+          </div>
+          <div id="team-list" class="bitdex-list"></div>
+          <div class="menu-footer">
+            <span>Toca un BMon para ver su ficha completa</span>
+            <span>B: Volver al menú</span>
           </div>
         </div>
       </div>
@@ -143,6 +163,7 @@
 
       <div class="center-controls">
         <button id="btn-start" class="btn-start" aria-label="Abrir menú principal">START</button>
+        <button id="btn-music" class="btn-start" aria-label="Activar o desactivar la música">♪ ON</button>
       </div>
 
       <div class="actions">
@@ -152,9 +173,9 @@
     </section>
   </div>
 
-  <script src="bmon-data.js?v=14"></script>
-  <script src="bmon-art.js?v=14"></script>
-  <script src="app.js?v=14"></script>
-  <script src="battle.js?v=14"></script>
+  <script src="bmon-data.js?v=30"></script>
+  <script src="bmon-art.js?v=30"></script>
+  <script src="app.js?v=30"></script>
+  <script src="battle.js?v=30"></script>
 </body>
 </html>

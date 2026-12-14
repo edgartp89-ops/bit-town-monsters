@@ -27,8 +27,40 @@ function getBMonData(name) {
   return BIT_DEX.find(b => b.name === name) || BIT_DEX[0];
 }
 
+let battleLogLines = [];
 function setBattleLog(text) {
-  battleLogEl.textContent = text;
+  battleLogLines.push(text);
+  battleLogLines = battleLogLines.slice(-2);
+  battleLogEl.innerHTML = battleLogLines.join("<br>");
+}
+
+let audioCtx = null;
+function blip(freq = 660, dur = 0.08, type = "square") {
+  try {
+    audioCtx = audioCtx || window.__btmAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+function floatText(el, text, cls = "") {
+  const span = document.createElement("span");
+  span.className = `damage-float ${cls}`;
+  span.textContent = text;
+  el.appendChild(span);
+  setTimeout(() => span.remove(), 950);
+}
+
+function captureChance(enemy) {
+  const hpRatio = enemy.hp / enemy.maxHp;
+  return Math.min(0.92, 0.28 + (1 - hpRatio) * 0.65);
 }
 
 function animSprite(el, cls) {
@@ -56,6 +88,8 @@ function renderBattleButtons(disabled = false) {
   if (!battleState) return;
   const moves = battleState.playerMon.data.moves;
   const caps = getBagItem("Bit-Cápsula")?.qty || 0;
+  const chance = captureChance(battleState.enemy);
+  const chanceLabel = chance >= 0.7 ? "alta" : chance >= 0.45 ? "media" : "baja";
   const pots = getBagItem("Nano-Poción")?.qty || 0;
 
   battleActionsEl.innerHTML = `
@@ -66,7 +100,7 @@ function renderBattleButtons(disabled = false) {
       🔥 ${moves[1].name} <small>(${moves[1].power})</small>
     </button>
     <button class="b-btn b-cap" data-act="capture" ${disabled || caps <= 0 ? "disabled" : ""}>
-      🟣 Cápsula <small>(x${caps})</small>
+      🟣 Cápsula <small>(x${caps} · prob. ${chanceLabel})</small>
     </button>
     <button class="b-btn b-heal" data-act="heal" ${disabled || pots <= 0 ? "disabled" : ""}>
       🧪 Poción <small>(x${pots})</small>
@@ -125,17 +159,43 @@ function startWildBattle(wildData) {
     }
   };
 
+  battleLogLines = [];
   window.isBattleOpen = true;
+  window.setMusicMode && window.setMusicMode("battle");
   battleEnemySpriteEl.innerHTML = renderBMonSVG(wildData);
   battlePlayerSpriteEl.innerHTML = renderBMonSVG(playerData);
 
   updateBattleUI();
   setBattleLog(`¡Un ${wildData.name} salvaje (Nv.${wildLv}) apareció en la reserva!`);
-  renderBattleButtons(false);
+  battleState.busy = true;
+  renderBattleButtons(true);
   battleOverlayEl.classList.remove("hidden");
+  battleOverlayEl.classList.remove("intro");
+  void battleOverlayEl.offsetWidth;
+  battleOverlayEl.classList.add("intro");
+
+  const arena = battleOverlayEl.querySelector(".battle-arena");
+  arena.querySelector(".battle-intro-banner")?.remove();
+  const banner = document.createElement("div");
+  banner.className = "battle-intro-banner";
+  banner.innerHTML = `<strong>¡BATALLA!</strong><span>${wildData.name} salvaje · Nv.${wildLv}</span>`;
+  arena.appendChild(banner);
+  blip(392, 0.1, "square");
+  setTimeout(() => blip(587, 0.1, "square"), 140);
+  setTimeout(() => blip(880, 0.16, "square"), 280);
+
+  setTimeout(() => {
+    banner.remove();
+    battleOverlayEl.classList.remove("intro");
+    if (!battleState) return;
+    battleState.busy = false;
+    renderBattleButtons(false);
+    setBattleLog(`¡${playerData.name}, a por él! Elige una acción.`);
+  }, 1450);
 }
 
 function endBattle(message) {
+  window.setMusicMode && window.setMusicMode("town");
   setBattleLog(message);
   renderBattleButtons(true);
   setTimeout(() => {
@@ -150,12 +210,15 @@ function enemyTurn() {
   if (!battleState) return;
   const { enemy, playerMon } = battleState;
   const move = enemy.data.moves[Math.floor(Math.random() * enemy.data.moves.length)];
-  const { dmg, crit } = calcDamage(enemy.stats, playerMon.stats, move.power);
+  let { dmg, crit } = calcDamage(enemy.stats, playerMon.stats, move.power);
+  if ((gameState.captures || 0) === 0) dmg = Math.max(1, Math.round(dmg * 0.7));
 
   animSprite(battleEnemySpriteEl, "battle-lunge-left");
   setTimeout(() => animSprite(battlePlayerSpriteEl, "battle-hit"), 160);
 
   playerMon.ref.hp = Math.max(0, playerMon.ref.hp - dmg);
+  floatText(battlePlayerSpriteEl, `-${dmg}`, "hurt");
+  blip(220, 0.09, "sawtooth");
   updateBattleUI();
   setBattleLog(`${enemy.data.name} usó ${move.name} (-${dmg} HP)${crit ? " ¡CRÍTICO!" : ""}`);
 
@@ -187,10 +250,16 @@ function handleBattleAction(action) {
 
   if (action === "heal") {
     const pot = getBagItem("Nano-Poción");
-    if (pot && pot.qty > 0) {
+    if (pot && pot.qty > 0 && playerMon.ref.hp >= playerMon.ref.maxHp) {
+      setBattleLog(`${playerMon.ref.name} ya está al máximo de HP. No gastaste la Nano-Poción.`);
+      battleState.busy = false;
+      renderBattleButtons(false);
+    } else if (pot && pot.qty > 0) {
       pot.qty--;
-      const heal = 20;
+      const heal = Math.min(20, playerMon.ref.maxHp - playerMon.ref.hp);
       playerMon.ref.hp = Math.min(playerMon.ref.maxHp, playerMon.ref.hp + heal);
+      floatText(battlePlayerSpriteEl, `+${heal}`, "heal");
+      blip(880, 0.12, "sine");
       updateBattleUI();
       setBattleLog(`Usaste Nano-Poción. ${playerMon.ref.name} recuperó +${heal} HP.`);
       setTimeout(enemyTurn, 900);
@@ -202,13 +271,17 @@ function handleBattleAction(action) {
     const cap = getBagItem("Bit-Cápsula");
     if (cap && cap.qty > 0) {
       cap.qty--;
-      const hpRatio = enemy.hp / enemy.maxHp;
-      const chance = Math.min(0.92, 0.28 + (1 - hpRatio) * 0.65);
+      const chance = captureChance(enemy);
       setBattleLog(`Lanzaste una Bit-Cápsula a ${enemy.data.name}...`);
-      animSprite(battleEnemySpriteEl, "battle-hit");
+      animSprite(battleEnemySpriteEl, "capture-shake");
+      blip(740, 0.12, "sine");
 
       setTimeout(() => {
         if (Math.random() < chance) {
+          blip(990, 0.16, "sine");
+          gameState.captures = (gameState.captures || 0) + 1;
+          gameState.cityHappiness = Math.min(100, (gameState.cityHappiness || 72) + 1);
+          if (window.setQuestStage && gameState.questStage <= 2) window.setQuestStage(3);
           if (gameState.team.length < 6) {
             gameState.team.push({
               name: enemy.data.name,
@@ -218,13 +291,14 @@ function handleBattleAction(action) {
               maxHp: enemy.maxHp,
               bond: 10
             });
-            endBattle(`¡Capturaste a ${enemy.data.name}! Se unió a tu equipo.`);
+            endBattle(`¡Capturaste a ${enemy.data.name}! Se unió a tu equipo y quedó registrado en el Bio-Zoológo. Felicidad de Bit Town +1%.`);
           } else {
             gameState.credits += 120;
             endBattle(`¡Capturaste a ${enemy.data.name}! Equipo lleno: +120 ₡ de recompensa.`);
           }
         } else {
-          setBattleLog(`¡${enemy.data.name} rompió la Bit-Cápsula!`);
+          blip(180, 0.12, "square");
+          setBattleLog(`¡${enemy.data.name} se liberó y rompió la Bit-Cápsula! Debilítalo más para subir la probabilidad.`);
           setTimeout(enemyTurn, 900);
         }
       }, 950);
@@ -241,6 +315,8 @@ function handleBattleAction(action) {
   setTimeout(() => animSprite(battleEnemySpriteEl, "battle-hit"), 160);
 
   enemy.hp = Math.max(0, enemy.hp - dmg);
+  floatText(battleEnemySpriteEl, `-${dmg}`, "hurt");
+  blip(520, 0.08, "square");
   updateBattleUI();
   setBattleLog(`${playerMon.ref.name} usó ${move.name} (-${dmg} HP)${crit ? " ¡CRÍTICO!" : ""}`);
 
@@ -250,6 +326,7 @@ function handleBattleAction(action) {
     playerMon.ref.level = Math.min(100, playerMon.ref.level + 1);
     playerMon.ref.bond = Math.min(100, playerMon.ref.bond + 4);
     const newStats = calcBMonStats(playerMon.data, playerMon.ref.level, playerMon.ref.bond);
+    playerMon.ref.hp += Math.max(0, newStats.hp - playerMon.ref.maxHp);
     playerMon.ref.maxHp = newStats.hp;
 
     setTimeout(() => {
